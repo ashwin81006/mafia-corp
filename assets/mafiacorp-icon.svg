@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#281216" />
+      <stop offset="55%" stop-color="#13131A" />
+      <stop offset="100%" stop-color="#0A0A0E" />
+    </radialGradient>
+    <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF5252" />
+      <stop offset="50%" stop-color="#E53935" />
+      <stop offset="100%" stop-color="#9A1010" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFD54F" />
+      <stop offset="50%" stop-color="#FFC107" />
+      <stop offset="100%" stop-color="#FFA000" />
+    </linearGradient>
+    <linearGradient id="suitGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#262634" />
+      <stop offset="100%" stop-color="#121218" />
+    </linearGradient>
+    <linearGradient id="hatGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#2E2E3E" />
+      <stop offset="100%" stop-color="#15151D" />
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Full-bleed background (crops cleanly to circle or rounded square) -->
+  <rect width="512" height="512" fill="url(#bgGlow)" />
+
+  <!-- Subtle outer tactical ring -->
+  <circle cx="256" cy="256" r="206" stroke="#2D2D3C" stroke-width="2" stroke-dasharray="12 8" opacity="0.7" />
+  <circle cx="256" cy="256" r="184" stroke="url(#crimsonGrad)" stroke-width="2.5" opacity="0.35" />
+
+  <!-- Crimson aura behind silhouette -->
+  <circle cx="256" cy="235" r="115" fill="#E53935" opacity="0.10" />
+
+  <!-- Shoulders / Trench coat base -->
+  <path d="M104 416 C112 346, 168 318, 256 318 C344 318, 400 346, 408 416 L380 436 C340 448, 298 454, 256 454 C214 454, 172 448, 132 436 Z"
+        fill="url(#suitGrad)" stroke="#3F3F54" stroke-width="2.5" />
+
+  <!-- Crisp white shirt V-neck -->
+  <polygon points="214,322 298,322 256,416" fill="#F5F5F7" opacity="0.95" />
+
+  <!-- Crimson Corporate Tie -->
+  <polygon points="246,326 266,326 262,344 250,344" fill="#B71C1C" />
+  <polygon points="250,344 262,344 270,410 256,432 242,410" fill="url(#crimsonGrad)" />
+
+  <!-- Upturned Trench Coat Lapels -->
+  <path d="M174 328 L224 316 L242 406 L194 374 Z" fill="#1A1A24" stroke="#3F3F54" stroke-width="2" />
+  <path d="M338 328 L288 316 L270 406 L318 374 Z" fill="#1A1A24" stroke="#3F3F54" stroke-width="2" />
+
+  <!-- Shadowed Face / Head under Fedora -->
+  <path d="M204 226 L308 226 L296 296 C292 316, 276 330, 256 330 C236 330, 220 316, 216 296 Z"
+        fill="#0B0B0F" />
+
+  <!-- Sharp Glowing Noir Eyes -->
+  <polygon points="218,258 244,264 240,271 220,267" fill="#FF5252" filter="url(#softGlow)" />
+  <polygon points="294,258 268,264 272,271 292,267" fill="#FF5252" filter="url(#softGlow)" />
+  <polygon points="218,258 244,264 240,271 220,267" fill="#FFFFFF" opacity="0.85" />
+  <polygon points="294,258 268,264 272,271 292,267" fill="#FFFFFF" opacity="0.85" />
+
+  <!-- Fedora Crown -->
+  <path d="M178 214 L196 132 C200 116, 214 108, 228 112 L256 122 L284 112 C298 108, 312 116, 316 132 L334 214 Z"
+        fill="url(#hatGrad)" stroke="#484860" stroke-width="2.5" />
+
+  <!-- Crimson Hatband + Gold Syndicate Pin -->
+  <path d="M180 198 L332 198 L334 214 L178 214 Z" fill="url(#crimsonGrad)" />
+  <rect x="292" y="201" width="16" height="10" rx="2" fill="url(#goldGrad)" />
+
+  <!-- Sweeping Fedora Brim -->
+  <path d="M116 226 C158 206, 208 202, 256 204 C304 202, 354 206, 396 226 C362 238, 312 242, 256 240 C200 242, 150 238, 116 226 Z"
+        fill="#1D1D28" stroke="#52526B" stroke-width="2.5" />
+  <!-- Subtle gold brim highlight -->
+  <path d="M132 225 C172 211, 214 208, 256 209" stroke="url(#goldGrad)" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+</svg>
+

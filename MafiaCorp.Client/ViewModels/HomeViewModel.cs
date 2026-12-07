@@ -24,6 +24,9 @@ public partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     private string roomCodeToJoin = string.Empty;
 
+    [ObservableProperty]
+    private bool isHelpVisible;
+
     public string UserInitial => !string.IsNullOrEmpty(Username) ? Username[..1].ToUpper() : "M";
 
     public string WinRateText
@@ -151,6 +154,18 @@ public partial class HomeViewModel : ObservableObject
         {
             _isJoiningRoom = false;
         }
+    }
+
+    [RelayCommand]
+    private void OpenHelp()
+    {
+        IsHelpVisible = true;
+    }
+
+    [RelayCommand]
+    private void CloseHelp()
+    {
+        IsHelpVisible = false;
     }
 
     [RelayCommand]

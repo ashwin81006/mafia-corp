@@ -8,7 +8,7 @@
     Shell.FlyoutBehavior="Disabled"
     Shell.TabBarIsVisible="False"
     Shell.NavBarIsVisible="False"
-    Title="MafiaCorp.Client">
+    Title="MafiaCorp">
 
     <ShellContent
         Title="Login"

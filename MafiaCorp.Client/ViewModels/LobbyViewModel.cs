@@ -40,7 +40,7 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
     private string memberCountText = "0 / 6 Players";
 
     [ObservableProperty]
-    private string startStatusText = "Waiting for operatives to assemble (6 minimum)...";
+    private string startStatusText = "Waiting for players to join (6 minimum)...";
 
     [ObservableProperty]
     private bool canStart = false;

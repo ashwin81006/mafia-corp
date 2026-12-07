@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#08080C" />
+      <stop offset="55%" stop-color="#14111A" />
+      <stop offset="100%" stop-color="#1E1218" />
+    </linearGradient>
+    <radialGradient id="crimsonMoon" cx="72%" cy="28%" r="36%">
+      <stop offset="0%" stop-color="#E53935" stop-opacity="0.45" />
+      <stop offset="45%" stop-color="#B71C1C" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0E0E12" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tableGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#1D1D29" />
+      <stop offset="100%" stop-color="#0B0B0F" />
+    </linearGradient>
+    <linearGradient id="cardDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#222230" />
+      <stop offset="100%" stop-color="#121219" />
+    </linearGradient>
+    <linearGradient id="leftFade" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#0B0B0F" stop-opacity="0.92" />
+      <stop offset="45%" stop-color="#0B0B0F" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0B0B0F" stop-opacity="0" />
+    </linearGradient>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.7" />
+    </filter>
+  </defs>
+
+  <!-- Night Sky Background -->
+  <rect width="1600" height="900" fill="url(#skyGrad)" />
+  <rect width="1600" height="900" fill="url(#crimsonMoon)" />
+
+  <!-- Glowing Moon / Syndicate Beacon -->
+  <circle cx="1160" cy="240" r="96" fill="#E53935" opacity="0.18" />
+  <circle cx="1160" cy="240" r="64" fill="#FF5252" opacity="0.22" />
+
+  <!-- Distant Neo-Noir City Skyline -->
+  <g fill="#0E0E15" opacity="0.92">
+    <rect x="640" y="310" width="90" height="310" />
+    <rect x="750" y="230" width="110" height="390" />
+    <rect x="880" y="280" width="75" height="340" />
+    <rect x="975" y="170" width="125" height="450" />
+    <rect x="1120" y="250" width="95" height="370" />
+    <rect x="1235" y="195" width="130" height="425" />
+    <rect x="1385" y="275" width="105" height="345" />
+    <rect x="1505" y="210" width="95" height="410" />
+    <!-- Left background buildings (subtle) -->
+    <rect x="40" y="340" width="110" height="280" opacity="0.55" />
+    <rect x="180" y="290" width="90" height="330" opacity="0.55" />
+    <rect x="300" y="360" width="130" height="260" opacity="0.55" />
+  </g>
+
+  <!-- Subtle Lit Skyscraper Windows (Gold & Crimson) -->
+  <g opacity="0.7">
+    <rect x="772" y="260" width="12" height="8" fill="#FFC107" />
+    <rect x="802" y="260" width="12" height="8" fill="#FFC107" opacity="0.5" />
+    <rect x="772" y="290" width="12" height="8" fill="#FFC107" opacity="0.4" />
+    <rect x="998" y="205" width="14" height="8" fill="#FF5252" />
+    <rect x="1030" y="205" width="14" height="8" fill="#FFC107" />
+    <rect x="1062" y="235" width="14" height="8" fill="#FFC107" opacity="0.6" />
+    <rect x="998" y="265" width="14" height="8" fill="#FFC107" opacity="0.5" />
+    <rect x="1260" y="230" width="16" height="8" fill="#FFC107" />
+    <rect x="1295" y="230" width="16" height="8" fill="#FFC107" opacity="0.4" />
+    <rect x="1260" y="265" width="16" height="8" fill="#E53935" opacity="0.8" />
+    <rect x="1415" y="310" width="14" height="8" fill="#FFC107" opacity="0.5" />
+  </g>
+
+  <!-- Floor-to-Ceiling Boardroom Window Mullions -->
+  <g stroke="#252533" stroke-width="4" opacity="0.8">
+    <line x1="580" y1="0" x2="580" y2="620" />
+    <line x1="920" y1="0" x2="920" y2="620" />
+    <line x1="1260" y1="0" x2="1260" y2="620" />
+    <line x1="0" y1="620" x2="1600" y2="620" />
+  </g>
+
+  <!-- Shadowy Syndicate Silhouettes Behind Table -->
+  <!-- Left-Center Operative -->
+  <g opacity="0.82">
+    <path d="M645 615 C655 510, 710 475, 765 475 C820 475, 875 510, 885 615 Z" fill="#12121A" />
+    <circle cx="765" cy="415" r="44" fill="#12121A" />
+  </g>
+
+  <!-- Right-Center Operative -->
+  <g opacity="0.82">
+    <path d="M1230 615 C1240 510, 1295 475, 1350 475 C1405 475, 1460 510, 1470 615 Z" fill="#12121A" />
+    <circle cx="1350" cy="415" r="44" fill="#12121A" />
+  </g>
+
+  <!-- Central Boss Silhouette in Fedora -->
+  <g>
+    <path d="M895 620 C910 495, 975 450, 1060 450 C1145 450, 1210 495, 1225 620 Z" fill="#171722" stroke="#2D2D3C" stroke-width="2" />
+    <!-- Subtle crimson tie -->
+    <polygon points="1050,475 1070,475 1075,565 1060,585 1045,565" fill="#E53935" opacity="0.85" />
+    <!-- Head & Fedora -->
+    <circle cx="1060" cy="390" r="46" fill="#0B0B10" />
+    <path d="M1012 365 L1026 312 C1030 302, 1042 298, 1060 302 C1078 298, 1090 302, 1094 312 L1108 365 Z" fill="#1D1D2A" />
+    <rect x="1012" y="352" width="96" height="10" fill="#E53935" />
+    <ellipse cx="1060" cy="368" rx="84" ry="13" fill="#232332" />
+    <!-- Glowing eyes -->
+    <rect x="1038" y="388" width="14" height="4" rx="2" fill="#FF5252" />
+    <rect x="1068" y="388" width="14" height="4" rx="2" fill="#FF5252" />
+  </g>
+
+  <!-- Sleek Dark Glass Boardroom Table -->
+  <polygon points="420,620 1600,620 1600,900 220,900" fill="url(#tableGrad)" />
+  <line x1="420" y1="620" x2="1600" y2="620" stroke="#3F3F54" stroke-width="2" />
+  <line x1="420" y1="622" x2="1600" y2="622" stroke="#E53935" stroke-width="1.5" opacity="0.45" />
+
+  <!-- Three Role Dossier Cards on the Table -->
+  <!-- Card 1: Doctor (Emerald) -->
+  <g transform="translate(830, 685) rotate(-12)" filter="url(#cardShadow)">
+    <rect width="150" height="205" rx="14" fill="url(#cardDark)" stroke="#22C55E" stroke-width="2.5" />
+    <rect x="14" y="14" width="122" height="177" rx="8" stroke="#22C55E" stroke-width="1" opacity="0.35" />
+    <!-- Medical Cross -->
+    <rect x="67" y="68" width="16" height="56" rx="3" fill="#22C55E" />
+    <rect x="47" y="88" width="56" height="16" rx="3" fill="#22C55E" />
+    <line x1="36" y1="152" x2="114" y2="152" stroke="#3F3F54" stroke-width="3" stroke-linecap="round" />
+    <line x1="48" y1="166" x2="102" y2="166" stroke="#2D2D3C" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- Card 2: Detective (Amber Gold) -->
+  <g transform="translate(1150, 665) rotate(13)" filter="url(#cardShadow)">
+    <rect width="150" height="205" rx="14" fill="url(#cardDark)" stroke="#FFC107" stroke-width="2.5" />
+    <rect x="14" y="14" width="122" height="177" rx="8" stroke="#FFC107" stroke-width="1" opacity="0.35" />
+    <!-- Magnifying Glass -->
+    <circle cx="70" cy="88" r="24" stroke="#FFC107" stroke-width="6" />
+    <line x1="87" y1="105" x2="106" y2="124" stroke="#FFC107" stroke-width="7" stroke-linecap="round" />
+    <line x1="36" y1="152" x2="114" y2="152" stroke="#3F3F54" stroke-width="3" stroke-linecap="round" />
+    <line x1="48" y1="166" x2="102" y2="166" stroke="#2D2D3C" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- Card 3 (Center Foreground): Mafia (Crimson Red) -->
+  <g transform="translate(985, 645)" filter="url(#cardShadow)">
+    <rect width="166" height="226" rx="16" fill="url(#cardDark)" stroke="#E53935" stroke-width="3" />
+    <rect x="14" y="14" width="138" height="198" rx="9" stroke="#E53935" stroke-width="1" opacity="0.4" />
+    <!-- Crosshair / Syndicate Emblem -->
+    <circle cx="83" cy="96" r="32" stroke="#E53935" stroke-width="4" />
+    <circle cx="83" cy="96" r="10" fill="#FF5252" />
+    <line x1="83" y1="52" x2="83" y2="72" stroke="#E53935" stroke-width="4" stroke-linecap="round" />
+    <line x1="83" y1="120" x2="83" y2="140" stroke="#E53935" stroke-width="4" stroke-linecap="round" />
+    <line x1="39" y1="96" x2="59" y2="96" stroke="#E53935" stroke-width="4" stroke-linecap="round" />
+    <line x1="107" y1="96" x2="127" y2="96" stroke="#E53935" stroke-width="4" stroke-linecap="round" />
+    <line x1="38" y1="168" x2="128" y2="168" stroke="#E53935" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+    <line x1="54" y1="184" x2="112" y2="184" stroke="#3F3F54" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- Atmospheric Left Gradient for Clean Webpage Headline Readability -->
+  <rect width="820" height="900" fill="url(#leftFade)" />
+</svg>

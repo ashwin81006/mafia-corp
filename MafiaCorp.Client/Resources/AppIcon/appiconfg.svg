@@ -1,8 +1,73 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
-    <path d="m 105.50037,281.60863 c -2.70293,0 -5.00091,-0.90042 -6.893127,-2.70209 -1.892214,-1.84778 -2.837901,-4.04181 -2.837901,-6.58209 0,-2.58722 0.945687,-4.80389 2.837901,-6.65167 1.892217,-1.84778 4.190197,-2.77167 6.893127,-2.77167 2.74819,0 5.06798,0.92389 6.96019,2.77167 1.93749,1.84778 2.90581,4.06445 2.90581,6.65167 0,2.54028 -0.96832,4.73431 -2.90581,6.58209 -1.89221,1.80167 -4.212,2.70209 -6.96019,2.70209 z" style="fill:#ffffff;fill-rule:nonzero;stroke-width:0.838376" />
-    <path d="M 213.56111,280.08446 H 195.99044 L 149.69953,207.0544 c -1.17121,-1.84778 -2.14037,-3.76515 -2.90581,-5.75126 h -0.40578 c 0.36051,2.12528 0.54076,6.67515 0.54076,13.6496 v 65.13172 h -15.54349 v -99.36009 h 18.71925 l 44.7374,71.29798 c 1.89222,2.95695 3.1087,4.98917 3.64945,6.09751 h 0.26996 c -0.45021,-2.6325 -0.67573,-7.09015 -0.67573,-13.37293 v -64.02256 h 15.47557 z" style="fill:#ffffff;fill-rule:nonzero;stroke-width:0.838376" />
-    <path d="m 289.25134,280.08446 h -54.40052 v -99.36009 h 52.23835 v 13.99669 h -36.15411 v 28.13085 h 33.31621 v 13.9271 h -33.31621 v 29.37835 h 38.31628 z" style="fill:#ffffff;fill-rule:nonzero;stroke-width:0.838376" />
-    <path d="M 366.56466,194.72106 H 338.7222 v 85.3634 h -16.08423 v -85.3634 h -27.77455 v -13.99669 h 71.70124 z" style="fill:#ffffff;fill-rule:nonzero;stroke-width:0.838376" />
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF5252" />
+            <stop offset="50%" stop-color="#E53935" />
+            <stop offset="100%" stop-color="#9A1010" />
+        </linearGradient>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FFD54F" />
+            <stop offset="50%" stop-color="#FFC107" />
+            <stop offset="100%" stop-color="#FFA000" />
+        </linearGradient>
+        <linearGradient id="suitGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#2A2A38" />
+            <stop offset="100%" stop-color="#14141C" />
+        </linearGradient>
+        <linearGradient id="hatGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#323244" />
+            <stop offset="100%" stop-color="#171721" />
+        </linearGradient>
+    </defs>
+
+    <!-- Scaled & centered inside Android Adaptive Icon safe zone -->
+    <g transform="translate(228, 228) scale(0.68) translate(-256, -256)">
+        <!-- Subtle tactical ring -->
+        <circle cx="256" cy="256" r="196" stroke="#2D2D3C" stroke-width="3" stroke-dasharray="14 10" opacity="0.85" />
+        <circle cx="256" cy="256" r="176" stroke="url(#crimsonGrad)" stroke-width="3" opacity="0.45" />
+
+        <!-- Crimson aura behind silhouette -->
+        <circle cx="256" cy="238" r="115" fill="#E53935" opacity="0.14" />
+
+        <!-- Shoulders / Trench coat base -->
+        <path d="M104 410 C112 344, 168 318, 256 318 C344 318, 400 344, 408 410 L380 428 C340 440, 298 446, 256 446 C214 446, 172 440, 132 428 Z"
+              fill="url(#suitGrad)" stroke="#484860" stroke-width="3" />
+
+        <!-- Crisp white shirt V-neck -->
+        <polygon points="214,322 298,322 256,414" fill="#F5F5F7" />
+
+        <!-- Crimson Corporate Tie -->
+        <polygon points="246,326 266,326 262,344 250,344" fill="#B71C1C" />
+        <polygon points="250,344 262,344 270,408 256,428 242,408" fill="url(#crimsonGrad)" />
+
+        <!-- Upturned Trench Coat Lapels -->
+        <path d="M174 328 L224 316 L242 404 L194 374 Z" fill="#1A1A24" stroke="#484860" stroke-width="2.5" />
+        <path d="M338 328 L288 316 L270 404 L318 374 Z" fill="#1A1A24" stroke="#484860" stroke-width="2.5" />
+
+        <!-- Shadowed Face / Head under Fedora -->
+        <path d="M204 226 L308 226 L296 296 C292 316, 276 330, 256 330 C236 330, 220 316, 216 296 Z"
+              fill="#0A0A0E" />
+
+        <!-- Sharp Glowing Noir Eyes (layered glow without SVG filter for Skia compatibility) -->
+        <polygon points="214,254 247,262 242,275 217,270" fill="#E53935" opacity="0.45" />
+        <polygon points="298,254 265,262 270,275 295,270" fill="#E53935" opacity="0.45" />
+        <polygon points="218,258 244,264 240,271 220,267" fill="#FF5252" />
+        <polygon points="294,258 268,264 272,271 292,267" fill="#FF5252" />
+        <polygon points="220,260 241,265 239,269 221,266" fill="#FFFFFF" opacity="0.9" />
+        <polygon points="292,260 271,265 273,269 291,266" fill="#FFFFFF" opacity="0.9" />
+
+        <!-- Fedora Crown -->
+        <path d="M178 214 L196 132 C200 116, 214 108, 228 112 L256 122 L284 112 C298 108, 312 116, 316 132 L334 214 Z"
+              fill="url(#hatGrad)" stroke="#5A5A75" stroke-width="3" />
+
+        <!-- Crimson Hatband + Gold Syndicate Pin -->
+        <path d="M180 198 L332 198 L334 214 L178 214 Z" fill="url(#crimsonGrad)" />
+        <rect x="292" y="201" width="16" height="10" rx="2" fill="url(#goldGrad)" />
+
+        <!-- Sweeping Fedora Brim -->
+        <path d="M116 226 C158 206, 208 202, 256 204 C304 202, 354 206, 396 226 C362 238, 312 242, 256 240 C200 242, 150 238, 116 226 Z"
+              fill="#1E1E2B" stroke="#5E5E7A" stroke-width="3" />
+        <path d="M132 225 C172 211, 214 208, 256 209" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round" opacity="0.75" />
+    </g>
 </svg>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MafiaCorp.Client.Views.SplashPage"
+             BackgroundColor="{StaticResource Background}"
+             Shell.NavBarIsVisible="False">
+
+    <Grid VerticalOptions="Center" HorizontalOptions="Center">
+        <VerticalStackLayout x:Name="SplashContainer"
+                             Spacing="14"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center"
+                             Opacity="0">
+            <Image Source="splash.png"
+                   WidthRequest="190"
+                   HeightRequest="190"
+                   HorizontalOptions="Center"
+                   Aspect="AspectFit" />
+
+            <Label Text="MAFIACORP"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource Secondary}"
+                   CharacterSpacing="5"
+                   HorizontalOptions="Center" />
+
+            <Label Text="SOCIAL DEDUCTION MULTIPLAYER"
+                   FontSize="11"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource OnSurfaceMuted}"
+                   CharacterSpacing="2.5"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

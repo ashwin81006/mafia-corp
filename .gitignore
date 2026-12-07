@@ -119,3 +119,25 @@ $RECYCLE.BIN/
 # Logs
 # ------------------------------------------
 *.log
+
+# ------------------------------------------
+# Mobile/Android Specific
+# ------------------------------------------
+**/obj/Debug/net*/android-*/mtk*/android/*
+
+# Ignore the release-build APK
+**/bin/Release/net*/android-*/mtk*/android/MafiaCorp.*.apk
+
+*.bat
+
+# ------------------------------------------
+# Deployment (Deployment.ps1 & Jenkins)
+# ------------------------------------------
+.temp-deployment/
+
+# Ignore APK packaging folder
+**/pkg/
+
+# Jenkins artifacts
+**/test-reports/
+**/junit.xml

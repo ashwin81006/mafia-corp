@@ -6,116 +6,309 @@
              BackgroundColor="{StaticResource Background}"
              Title="Home">
 
-    <Grid ColumnDefinitions="4.5*, 5.5*" ColumnSpacing="12" Padding="14,10">
-        
-        <!-- Left Column: Operative Profile & Stats Dossier -->
-        <Border Grid.Column="0" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 12" Padding="12,10">
-            <Grid RowDefinitions="Auto, Auto, *">
-                
-                <!-- Profile Header -->
-                <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" VerticalOptions="Center" Margin="0,0,0,10">
-                    <Border Grid.Column="0" WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 19" BackgroundColor="{StaticResource Primary}" Stroke="Transparent" VerticalOptions="Center">
-                        <Label Text="{Binding UserInitial}" FontSize="18" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
-                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="10,0,0,0" Spacing="1">
-                        <Label Text="AGENT DOSSIER" FontSize="9" TextColor="{StaticResource Secondary}" FontAttributes="Bold" CharacterSpacing="1" />
-                        <Label Text="{Binding Username}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" />
-                    </VerticalStackLayout>
-                    <Label Grid.Column="2" Text="🟢 ONLINE" FontSize="9" TextColor="{StaticResource Success}" FontAttributes="Bold" VerticalOptions="Center" />
+    <Grid>
+        <!-- Main Content -->
+        <Grid RowDefinitions="Auto, *" Padding="16,12" RowSpacing="12">
+
+            <!-- Top Navigation Bar -->
+            <Border Grid.Row="0"
+                    BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource BorderSubtle}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14,8">
+                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                    <HorizontalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
+                        <Border WidthRequest="10" HeightRequest="24" StrokeShape="RoundRectangle 4" BackgroundColor="{StaticResource Primary}" Stroke="Transparent" VerticalOptions="Center" />
+                        <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                            <Label Text="MAFIACORP" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="2" />
+                            <Label Text="Social Deduction Multiplayer" FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+
+                    <Button Grid.Column="1"
+                            Text="? How to Play"
+                            Command="{Binding OpenHelpCommand}"
+                            BackgroundColor="{StaticResource SurfaceVariant}"
+                            BorderColor="{StaticResource Secondary}"
+                            BorderWidth="1"
+                            TextColor="{StaticResource Secondary}"
+                            FontAttributes="Bold"
+                            FontSize="12"
+                            HeightRequest="34"
+                            Padding="12,0"
+                            CornerRadius="8"
+                            VerticalOptions="Center" />
+
+                    <Button Grid.Column="2"
+                            Text="Sign Out"
+                            Command="{Binding QuitCommand}"
+                            BackgroundColor="Transparent"
+                            BorderColor="{StaticResource BorderSubtle}"
+                            BorderWidth="1"
+                            TextColor="{StaticResource OnSurfaceMuted}"
+                            FontSize="12"
+                            HeightRequest="34"
+                            Padding="12,0"
+                            CornerRadius="8"
+                            VerticalOptions="Center" />
                 </Grid>
-
-                <BoxView Grid.Row="1" HeightRequest="1" Color="{StaticResource BorderSubtle}" Margin="0,0,0,8" />
-
-                <!-- Stats 2x2 Grid -->
-                <Grid Grid.Row="2" RowDefinitions="*, *" ColumnDefinitions="*, *" RowSpacing="6" ColumnSpacing="6">
-                    <!-- Matches -->
-                    <Border Grid.Row="0" Grid.Column="0" BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="6,4">
-                        <VerticalStackLayout Spacing="1" HorizontalOptions="Center" VerticalOptions="Center">
-                            <Label Text="{Binding Stats.GamesPlayed, FallbackValue='0'}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" HorizontalOptions="Center" />
-                            <Label Text="Matches" FontSize="9" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <!-- Wins -->
-                    <Border Grid.Row="0" Grid.Column="1" BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="6,4">
-                        <VerticalStackLayout Spacing="1" HorizontalOptions="Center" VerticalOptions="Center">
-                            <Label Text="{Binding Stats.GamesWon, FallbackValue='0'}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Secondary}" HorizontalOptions="Center" />
-                            <Label Text="Victories" FontSize="9" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <!-- Win Rate -->
-                    <Border Grid.Row="1" Grid.Column="0" BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="6,4">
-                        <VerticalStackLayout Spacing="1" HorizontalOptions="Center" VerticalOptions="Center">
-                            <Label Text="{Binding WinRateText}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Success}" HorizontalOptions="Center" />
-                            <Label Text="Win Rate" FontSize="9" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <!-- Kills / Deaths -->
-                    <Border Grid.Row="1" Grid.Column="1" BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="6,4">
-                        <VerticalStackLayout Spacing="1" HorizontalOptions="Center" VerticalOptions="Center">
-                            <HorizontalStackLayout Spacing="2" HorizontalOptions="Center">
-                                <Label Text="{Binding Stats.Kills, FallbackValue='0'}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
-                                <Label Text="/" FontSize="13" TextColor="{StaticResource OnSurfaceMuted}" VerticalOptions="Center" />
-                                <Label Text="{Binding Stats.Deaths, FallbackValue='0'}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
-                            </HorizontalStackLayout>
-                            <Label Text="Kills / Deaths" FontSize="9" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-                    </Border>
-                </Grid>
-
-            </Grid>
-        </Border>
-
-        <!-- Right Column: Operations -->
-        <VerticalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Center">
-            
-            <!-- Create Syndicate Button -->
-            <Button Text="⚔️ START A SYNDICATE (HOST)" 
-                    Command="{Binding CreateRoomCommand}" 
-                    HeightRequest="48" 
-                    CornerRadius="10" 
-                    BackgroundColor="{StaticResource Primary}" 
-                    TextColor="White"
-                    FontAttributes="Bold"
-                    FontSize="14" />
-
-            <!-- Join Syndicate Card -->
-            <Border BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="10,8">
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="JOIN AN EXISTING SYNDICATE" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
-                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-                        <Border Grid.Column="0" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 6" Padding="8,0">
-                            <Entry Placeholder="ROOM CODE" 
-                                   PlaceholderColor="{StaticResource OnSurfaceMuted}"
-                                   Text="{Binding RoomCodeToJoin}" 
-                                   TextColor="{StaticResource OnBackground}"
-                                   TextTransform="Uppercase" 
-                                   MaxLength="6" 
-                                   HeightRequest="40"
-                                   CharacterSpacing="3"
-                                   FontAttributes="Bold"
-                                   FontSize="13"
-                                   VerticalOptions="Center" />
-                        </Border>
-                        <Button Grid.Column="1" 
-                                Text="INFILTRATE" 
-                                Command="{Binding JoinRoomCommand}" 
-                                WidthRequest="100" 
-                                HeightRequest="40"
-                                BackgroundColor="{StaticResource Secondary}" 
-                                TextColor="Black" 
-                                FontAttributes="Bold"
-                                FontSize="12"
-                                CornerRadius="6" />
-                    </Grid>
-                </VerticalStackLayout>
             </Border>
 
-            <!-- Sign Out -->
-            <Button Text="Sign Out" Command="{Binding QuitCommand}" BackgroundColor="Transparent" TextColor="{StaticResource OnSurfaceMuted}" FontSize="11" HeightRequest="32" />
-        </VerticalStackLayout>
+            <!-- Main Two-Column Dashboard -->
+            <Grid Grid.Row="1" ColumnDefinitions="4.6*, 5.4*" ColumnSpacing="14">
 
+                <!-- Left Column: Player Profile & Stats -->
+                <Border Grid.Column="0"
+                        BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource BorderSubtle}"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="14,12">
+                    <Grid RowDefinitions="Auto, Auto, *">
+
+                        <!-- Profile Header -->
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" VerticalOptions="Center" Margin="0,0,0,10">
+                            <Border Grid.Column="0" WidthRequest="42" HeightRequest="42" StrokeShape="RoundRectangle 21" BackgroundColor="{StaticResource Primary}" Stroke="{StaticResource PrimaryGlow}" StrokeThickness="1" VerticalOptions="Center">
+                                <Label Text="{Binding UserInitial}" FontSize="19" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0,0,0" Spacing="1">
+                                <Label Text="PLAYER PROFILE" FontSize="9" TextColor="{StaticResource Secondary}" FontAttributes="Bold" CharacterSpacing="1.2" />
+                                <Label Text="{Binding Username}" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="2" BackgroundColor="#162E20" Stroke="{StaticResource Success}" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="8,3" VerticalOptions="Center">
+                                <Label Text="ONLINE" FontSize="9" TextColor="{StaticResource Success}" FontAttributes="Bold" CharacterSpacing="0.8" />
+                            </Border>
+                        </Grid>
+
+                        <BoxView Grid.Row="1" HeightRequest="1" Color="{StaticResource BorderSubtle}" Margin="0,0,0,10" />
+
+                        <!-- Stats 2x2 Grid -->
+                        <Grid Grid.Row="2" RowDefinitions="*, *" ColumnDefinitions="*, *" RowSpacing="8" ColumnSpacing="8">
+                            <!-- Games Played -->
+                            <Border Grid.Row="0" Grid.Column="0" BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="8,6">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label Text="{Binding Stats.GamesPlayed, FallbackValue='0'}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" HorizontalOptions="Center" />
+                                    <Label Text="Games Played" FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Wins -->
+                            <Border Grid.Row="0" Grid.Column="1" BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="8,6">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label Text="{Binding Stats.GamesWon, FallbackValue='0'}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Secondary}" HorizontalOptions="Center" />
+                                    <Label Text="Wins" FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Win Rate -->
+                            <Border Grid.Row="1" Grid.Column="0" BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="8,6">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label Text="{Binding WinRateText}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Success}" HorizontalOptions="Center" />
+                                    <Label Text="Win Rate" FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Kills / Deaths -->
+                            <Border Grid.Row="1" Grid.Column="1" BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="8,6">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <HorizontalStackLayout Spacing="3" HorizontalOptions="Center">
+                                        <Label Text="{Binding Stats.Kills, FallbackValue='0'}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                                        <Label Text="/" FontSize="15" TextColor="{StaticResource OnSurfaceMuted}" VerticalOptions="Center" />
+                                        <Label Text="{Binding Stats.Deaths, FallbackValue='0'}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource OnSurface}" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="Kills / Deaths" FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                    </Grid>
+                </Border>
+
+                <!-- Right Column: Match Actions & Quick Guide -->
+                <Border Grid.Column="1"
+                        BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource BorderSubtle}"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="16,14">
+                    <VerticalStackLayout Spacing="12" VerticalOptions="Center">
+
+                        <Label Text="PLAY A MATCH" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="1.5" />
+
+                        <!-- Create Room Button -->
+                        <Button Text="CREATE ROOM (HOST)"
+                                Command="{Binding CreateRoomCommand}"
+                                HeightRequest="50"
+                                CornerRadius="10"
+                                BackgroundColor="{StaticResource Primary}"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="14" />
+
+                        <!-- Join Room Card -->
+                        <Border BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="12,10">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="JOIN A ROOM" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1.2" />
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                    <Border Grid.Column="0" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="10,0">
+                                        <Entry Placeholder="ENTER ROOM CODE"
+                                               PlaceholderColor="{StaticResource OnSurfaceMuted}"
+                                               Text="{Binding RoomCodeToJoin}"
+                                               TextColor="{StaticResource OnBackground}"
+                                               TextTransform="Uppercase"
+                                               MaxLength="6"
+                                               HeightRequest="42"
+                                               CharacterSpacing="3"
+                                               FontAttributes="Bold"
+                                               FontSize="13"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                    <Button Grid.Column="1"
+                                            Text="JOIN"
+                                            Command="{Binding JoinRoomCommand}"
+                                            WidthRequest="96"
+                                            HeightRequest="42"
+                                            BackgroundColor="{StaticResource Secondary}"
+                                            TextColor="Black"
+                                            FontAttributes="Bold"
+                                            FontSize="13"
+                                            CornerRadius="8" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Quick How To Play Strip -->
+                        <Border BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="12,8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenHelpCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                    <Label Text="New to MafiaCorp?" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" />
+                                    <Label Text="Learn roles, night actions, and voting rules (6 players min)." FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="Read Guide →" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Secondary}" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+
+                    </VerticalStackLayout>
+                </Border>
+
+            </Grid>
+        </Grid>
+
+        <!-- Help & How to Play Modal Overlay -->
+        <Grid IsVisible="{Binding IsHelpVisible}" BackgroundColor="#CC000000" Padding="20">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseHelpCommand}" />
+            </Grid.GestureRecognizers>
+
+            <Border BackgroundColor="{StaticResource SurfaceCard}"
+                    Stroke="{StaticResource BorderHighlight}"
+                    StrokeThickness="1.5"
+                    StrokeShape="RoundRectangle 16"
+                    MaximumWidthRequest="600"
+                    MaximumHeightRequest="460"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Padding="20,16">
+                <Border.GestureRecognizers>
+                    <!-- Absorb taps inside the modal card -->
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+
+                <Grid RowDefinitions="Auto, *, Auto" RowSpacing="12">
+                    <!-- Modal Header -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="HOW TO PLAY MAFIACORP" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="1" />
+                            <Label Text="Outsmart your friends in this real-time social deduction game." FontSize="11" TextColor="{StaticResource OnSurfaceMuted}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                Command="{Binding CloseHelpCommand}"
+                                BackgroundColor="{StaticResource SurfaceVariant}"
+                                TextColor="{StaticResource OnSurface}"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                CornerRadius="17"
+                                FontSize="13"
+                                Padding="0" />
+                    </Grid>
+
+                    <!-- Scrollable Rules & Roles -->
+                    <ScrollView Grid.Row="1">
+                        <VerticalStackLayout Spacing="12" Padding="0,0,6,0">
+
+                            <!-- Goal -->
+                            <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="12,10">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="GAME GOAL" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="1" />
+                                    <Label Text="• Citizens Win: Find and vote out all Mafia members." FontSize="12" TextColor="{StaticResource OnSurface}" />
+                                    <Label Text="• Mafia Wins: Eliminate Citizens until Mafia equals or outnumbers them." FontSize="12" TextColor="{StaticResource OnSurface}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Phases -->
+                            <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="12,10">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="GAME PHASES" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="1" />
+                                    <Label Text="1. Night Phase: Special roles secretly pick a target (Kill, Protect, or Investigate)." FontSize="12" TextColor="{StaticResource OnSurface}" />
+                                    <Label Text="2. Day Discussion: Everyone sees what happened at night and discusses clues in chat." FontSize="12" TextColor="{StaticResource OnSurface}" />
+                                    <Label Text="3. Voting Phase: Players vote to eliminate the most suspicious person." FontSize="12" TextColor="{StaticResource OnSurface}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Roles -->
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="ROLES" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="1" />
+
+                                <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Primary}" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Mafia" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                                        <Label Text="Chooses one player to eliminate each night and blends in during the day." FontSize="11" TextColor="{StaticResource OnSurface}" />
+                                    </VerticalStackLayout>
+                                </Border>
+
+                                <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Success}" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Doctor" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Success}" />
+                                        <Label Text="Protects one player each night from being eliminated (can protect yourself)." FontSize="11" TextColor="{StaticResource OnSurface}" />
+                                    </VerticalStackLayout>
+                                </Border>
+
+                                <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Secondary}" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Detective" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Secondary}" />
+                                        <Label Text="Investigates one player each night to learn if they are Mafia or Innocent." FontSize="11" TextColor="{StaticResource OnSurface}" />
+                                    </VerticalStackLayout>
+                                </Border>
+
+                                <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Info}" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Citizen" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Info}" />
+                                        <Label Text="No night ability — use chat, logic, and your vote to catch the Mafia." FontSize="11" TextColor="{StaticResource OnSurface}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <!-- Quick Tip -->
+                            <Label Text="Tip: A match needs at least 6 players to start. Host a room and share the 4-letter Room Code with friends!"
+                                   FontSize="11"
+                                   TextColor="{StaticResource OnSurfaceMuted}" />
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <!-- Close Button -->
+                    <Button Grid.Row="2"
+                            Text="GOT IT"
+                            Command="{Binding CloseHelpCommand}"
+                            HeightRequest="42"
+                            CornerRadius="8"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="13" />
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </ContentPage>

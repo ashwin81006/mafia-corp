@@ -28,7 +28,7 @@
                                HorizontalOptions="Center"
                                TextColor="{StaticResource Secondary}"
                                CharacterSpacing="3" />
-                        <Label Text="ENTER THE UNDERWORLD" 
+                        <Label Text="SOCIAL DEDUCTION MULTIPLAYER" 
                                FontSize="11" 
                                FontAttributes="Bold"
                                HorizontalOptions="Center"
@@ -38,7 +38,7 @@
 
                     <!-- Username Field -->
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="OPERATIVE ALIAS" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
+                        <Label Text="USERNAME" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
                         <Border BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="12,0">
                             <Entry Placeholder="Username" 
                                    PlaceholderColor="{StaticResource OnSurfaceMuted}"
@@ -52,7 +52,7 @@
 
                     <!-- Password Field -->
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="SECURITY CREDENTIAL" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
+                        <Label Text="PASSWORD" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
                         <Border BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="12,0">
                             <Entry Placeholder="Password" 
                                    PlaceholderColor="{StaticResource OnSurfaceMuted}"
@@ -73,7 +73,7 @@
                            HorizontalTextAlignment="Center" />
 
                     <!-- Login Button -->
-                    <Button Text="AUTHENTICATE"
+                    <Button Text="SIGN IN"
                             Command="{Binding LoginCommand}" 
                             HeightRequest="50"
                             CornerRadius="10"
@@ -84,7 +84,7 @@
                             Margin="0,6,0,0" />
 
                     <!-- Register Link -->
-                    <Button Text="Join the Syndicate (Register)"
+                    <Button Text="New here? Create an Account"
                             Command="{Binding GoToRegisterCommand}"
                             BackgroundColor="Transparent"
                             TextColor="{StaticResource Secondary}"

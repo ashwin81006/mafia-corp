@@ -22,13 +22,13 @@
                     
                     <!-- Header -->
                     <VerticalStackLayout Spacing="4" HorizontalOptions="Center" Margin="0,0,0,10">
-                        <Label Text="INITIATION" 
-                               FontSize="28" 
+                        <Label Text="CREATE ACCOUNT" 
+                               FontSize="26" 
                                FontAttributes="Bold" 
                                HorizontalOptions="Center"
                                TextColor="{StaticResource Secondary}"
                                CharacterSpacing="2" />
-                        <Label Text="ENROLL IN THE SYNDICATE" 
+                        <Label Text="JOIN MAFIACORP" 
                                FontSize="11" 
                                FontAttributes="Bold"
                                HorizontalOptions="Center"
@@ -38,7 +38,7 @@
 
                     <!-- Username Field -->
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="CHOOSE OPERATIVE ALIAS" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
+                        <Label Text="USERNAME" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
                         <Border BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="12,0">
                             <Entry Placeholder="Username" 
                                    PlaceholderColor="{StaticResource OnSurfaceMuted}"
@@ -52,7 +52,7 @@
 
                     <!-- Password Field -->
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="SECURITY PASSPHRASE" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
+                        <Label Text="PASSWORD" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" CharacterSpacing="1" />
                         <Border BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="12,0">
                             <Entry Placeholder="Password" 
                                    PlaceholderColor="{StaticResource OnSurfaceMuted}"
@@ -73,7 +73,7 @@
                            HorizontalTextAlignment="Center" />
 
                     <!-- Register Button -->
-                    <Button Text="COMPLETE INITIATION" 
+                    <Button Text="CREATE ACCOUNT" 
                             Command="{Binding RegisterCommand}" 
                             HeightRequest="50"
                             CornerRadius="10"
@@ -84,7 +84,7 @@
                             Margin="0,6,0,0" />
 
                     <!-- Back Link -->
-                    <Button Text="Already an operative? Login" 
+                    <Button Text="Already have an account? Sign In" 
                             Command="{Binding GoBackCommand}" 
                             BackgroundColor="Transparent" 
                             TextColor="{StaticResource Secondary}"
