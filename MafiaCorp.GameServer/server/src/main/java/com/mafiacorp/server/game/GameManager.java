@@ -18,8 +18,12 @@ public class GameManager {
     private final BiConsumer<Integer, Object> sendToClient;
     private final BiConsumer<Integer, Object> broadcastToOthers;
 
+    private static final int MIN_PLAYERS = 5;
+    private static final int MAX_PLAYERS_LIMIT = 10;
+
     private GameState currentState = GameState.WAITING_FOR_PLAYERS;
     private int hostId = -1;
+    private int maxPlayers = 6;
     private Instant gameStartTime;
 
     public ConcurrentHashMap<Integer, Player> getPlayers() {
@@ -48,6 +52,8 @@ public class GameManager {
     public synchronized void handleClientMessage(int clientId, ClientMessage msg) {
         if ("JOIN_ROOM".equals(msg.type)) {
             handleJoinRoom(clientId, msg.username, msg.userId);
+        } else if ("SET_MAX_PLAYERS".equals(msg.type)) {
+            handleSetMaxPlayers(clientId, msg.maxPlayers);
         } else if ("START_GAME".equals(msg.type)) {
             handleStartGame(clientId);
         } else if ("PUBLIC_CHAT_MESSAGE".equals(msg.type) || "CHAT_MESSAGE".equals(msg.type)) {
@@ -66,6 +72,10 @@ public class GameManager {
             // Can't join once started
             return;
         }
+        if (players.size() >= maxPlayers) {
+            sendMessageTo(clientId, new ErrorMessage("Room is full (" + maxPlayers + "/" + maxPlayers + " players)."));
+            return;
+        }
         Player newPlayer = new Player(clientId);
         newPlayer.setUsername(username);
         newPlayer.setUserId(userId);
@@ -78,10 +88,20 @@ public class GameManager {
         players.put(clientId, newPlayer);
 
         // Tell the new client the room state
-        sendMessageTo(clientId, new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name()));
+        sendMessageTo(clientId, new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
 
         // Broadcast to others
         broadcastToOthers.accept(clientId, new PlayerJoined(new PlayerInfo(clientId, username, true)));
+    }
+
+    private void handleSetMaxPlayers(int clientId, Integer requestedMax) {
+        if (clientId != hostId || currentState != GameState.WAITING_FOR_PLAYERS || requestedMax == null) {
+            return;
+        }
+        int clamped = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS_LIMIT, requestedMax));
+        clamped = Math.max(clamped, players.size());
+        this.maxPlayers = clamped;
+        broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
     }
 
     public synchronized void removePlayer(int clientId) {
@@ -93,7 +113,7 @@ public class GameManager {
             hostId = players.keySet().iterator().next();
             players.get(hostId).setHost(true);
             // Broadcast room state again to update host
-            broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name()));
+            broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
         }
 
         if (players.isEmpty()) {
@@ -115,9 +135,8 @@ public class GameManager {
     private void handleStartGame(int clientId) {
         if (clientId != hostId || currentState != GameState.WAITING_FOR_PLAYERS) return;
         
-        if (players.size() < 6) {
-            // Need at least 6 for the requested configuration
-            System.out.println("Cannot start: Need 6 players, have " + players.size());
+        if (players.size() < MIN_PLAYERS || players.size() < maxPlayers) {
+            System.out.println("Cannot start: Need " + maxPlayers + " players, have " + players.size());
             return;
         }
 
@@ -127,18 +146,24 @@ public class GameManager {
         broadcastAll(new GameStarting());
 
         // Broadcast current ROOM_STATE so clients entering GamePage have full roster
-        broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name()));
+        broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
 
-        // Assign Roles
+        // Assign Roles (5-10 players): 1-3 Mafia, 1 Doctor, 1 Detective, 1 Jester, rest Citizens
         List<Player> playerList = new ArrayList<>(players.values());
         Collections.shuffle(playerList);
 
-        // 1 Mafia, 1 Doctor, 1 Detective, 3 Citizens
-        playerList.get(0).setRole(Role.MAFIA);
-        playerList.get(1).setRole(Role.DOCTOR);
-        playerList.get(2).setRole(Role.DETECTIVE);
-        for (int i = 3; i < playerList.size(); i++) {
-            playerList.get(i).setRole(Role.CITIZEN);
+        int total = playerList.size();
+        int mafiaCount = total >= 10 ? 3 : (total >= 7 ? 2 : 1);
+        int idx = 0;
+
+        for (int i = 0; i < mafiaCount; i++) {
+            playerList.get(idx++).setRole(Role.MAFIA);
+        }
+        playerList.get(idx++).setRole(Role.DOCTOR);
+        playerList.get(idx++).setRole(Role.DETECTIVE);
+        playerList.get(idx++).setRole(Role.JESTER);
+        while (idx < total) {
+            playerList.get(idx++).setRole(Role.CITIZEN);
         }
 
         List<Integer> mafiaIds = playerList.stream()
@@ -324,12 +349,16 @@ public class GameManager {
 
         String eliminatedName = null;
         String eliminatedRole = null;
+        boolean jesterWon = false;
         if (eliminatedId != null && !tie) {
             Player eliminated = players.get(eliminatedId);
             if (eliminated != null && eliminated.isAlive()) {
                 eliminated.setAlive(false);
                 eliminatedName = eliminated.getUsername();
                 eliminatedRole = eliminated.getRole() != null ? eliminated.getRole().name() : "CITIZEN";
+                if (eliminated.getRole() == Role.JESTER) {
+                    jesterWon = true;
+                }
             }
         } else {
             // No one eliminated on tie
@@ -344,7 +373,7 @@ public class GameManager {
             broadcastAll(new PlayerEliminated(eliminatedId, eliminatedName, eliminatedRole));
         }
 
-        String winner = getWinningFaction();
+        String winner = jesterWon ? "JESTER" : getWinningFaction();
         if (winner != null) {
             // Give 7 seconds so players have ample time to read the voting results and verdict in chat before Game Over triggers
             scheduler.schedule(() -> endGame(winner), 7, TimeUnit.SECONDS);
@@ -395,7 +424,9 @@ public class GameManager {
                 Map<String, Object> pData = new HashMap<>();
                 pData.put("userId", p.getUserId());
                 pData.put("role", p.getRole().name());
-                boolean won = (winner.equals("MAFIA") && p.getRole() == Role.MAFIA) || (winner.equals("CITIZENS") && p.getRole() != Role.MAFIA);
+                boolean won = (winner.equals("MAFIA") && p.getRole() == Role.MAFIA)
+                        || (winner.equals("CITIZENS") && p.getRole() != Role.MAFIA && p.getRole() != Role.JESTER)
+                        || (winner.equals("JESTER") && p.getRole() == Role.JESTER);
                 pData.put("won", won);
                 pData.put("survived", p.isAlive());
                 pData.put("kills", p.getKills());
@@ -434,7 +465,7 @@ public class GameManager {
             phaseTask.cancel(false);
         }
         
-        broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name()));
+        broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
     }
 
     private void handlePublicChat(int clientId, String message) {

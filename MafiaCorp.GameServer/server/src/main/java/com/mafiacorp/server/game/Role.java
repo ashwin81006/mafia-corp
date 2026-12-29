@@ -5,5 +5,6 @@ public enum Role {
     CITIZEN,
     DOCTOR,
     DETECTIVE,
+    JESTER,
     UNASSIGNED
 }

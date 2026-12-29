@@ -13,6 +13,7 @@ public class Messages {
         public String channel; 
         public String message; 
         public Integer targetPlayerId;
+        public Integer maxPlayers;
     }
 
     public static class RoomCreated {
@@ -30,12 +31,18 @@ public class Messages {
         public List<PlayerInfo> players;
         public int hostId;
         public String phase;
+        public int maxPlayers;
 
         public RoomState(String roomCode, List<PlayerInfo> players, int hostId, String phase) {
+            this(roomCode, players, hostId, phase, 6);
+        }
+
+        public RoomState(String roomCode, List<PlayerInfo> players, int hostId, String phase, int maxPlayers) {
             this.roomCode = roomCode;
             this.players = players;
             this.hostId = hostId;
             this.phase = phase;
+            this.maxPlayers = maxPlayers;
         }
     }
 
@@ -190,9 +197,17 @@ public class Messages {
 
     public static class GameOver {
         public String type = "GAME_OVER";
-        public String winner; // MAFIA or CITIZENS
+        public String winner; // MAFIA, CITIZENS, or JESTER
         public GameOver(String winner) {
             this.winner = winner;
+        }
+    }
+
+    public static class ErrorMessage {
+        public String type = "ERROR";
+        public String message;
+        public ErrorMessage(String message) {
+            this.message = message;
         }
     }
 

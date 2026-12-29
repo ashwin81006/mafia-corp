@@ -183,7 +183,7 @@
                             <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                                 <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
                                     <Label Text="New to MafiaCorp?" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" />
-                                    <Label Text="Learn roles, night actions, and voting rules (6 players min)." FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" />
+                                    <Label Text="Learn roles, night actions, and voting rules (5–10 players)." FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" />
                                 </VerticalStackLayout>
                                 <Label Grid.Column="1" Text="Read Guide →" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Secondary}" VerticalOptions="Center" />
                             </Grid>
@@ -244,6 +244,7 @@
                                     <Label Text="GAME GOAL" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="1" />
                                     <Label Text="• Citizens Win: Find and vote out all Mafia members." FontSize="12" TextColor="{StaticResource OnSurface}" />
                                     <Label Text="• Mafia Wins: Eliminate Citizens until Mafia equals or outnumbers them." FontSize="12" TextColor="{StaticResource OnSurface}" />
+                                    <Label Text="• Jester Wins: Trick the town into voting you out during the day!" FontSize="12" TextColor="{StaticResource OnSurface}" />
                                 </VerticalStackLayout>
                             </Border>
 
@@ -288,10 +289,17 @@
                                         <Label Text="No night ability — use chat, logic, and your vote to catch the Mafia." FontSize="11" TextColor="{StaticResource OnSurface}" />
                                     </VerticalStackLayout>
                                 </Border>
+
+                                <Border BackgroundColor="{StaticResource Surface}" Stroke="#A855F7" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="10,8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Jester (Neutral)" FontSize="13" FontAttributes="Bold" TextColor="#A855F7" />
+                                        <Label Text="Wins immediately if voted out during the day! Loses if killed at night." FontSize="11" TextColor="{StaticResource OnSurface}" />
+                                    </VerticalStackLayout>
+                                </Border>
                             </VerticalStackLayout>
 
                             <!-- Quick Tip -->
-                            <Label Text="Tip: A match needs at least 6 players to start. Host a room and share the 4-letter Room Code with friends!"
+                            <Label Text="Tip: The host can set the lobby size from 5 to 10 players. Share the 4-letter Room Code with friends!"
                                    FontSize="11"
                                    TextColor="{StaticResource OnSurfaceMuted}" />
                         </VerticalStackLayout>

@@ -84,6 +84,10 @@ public partial class GameViewModel : ObservableObject, IDisposable
                 RoleIcon = "🕵️";
                 RoleColor = Color.FromArgb("#F59E0B");
                 break;
+            case "JESTER":
+                RoleIcon = "🃏";
+                RoleColor = Color.FromArgb("#A855F7");
+                break;
             default:
                 RoleIcon = "👤";
                 RoleColor = Color.FromArgb("#10B981");
@@ -524,6 +528,12 @@ public partial class GameViewModel : ObservableObject, IDisposable
                         PhaseDescription = $"🌙 NIGHT {round}: Select a suspect to reveal their true role.";
                         AddSystemMessage($"🌙 NIGHT {round} has fallen. Select a suspect to investigate and click 'Investigate Target'!", isPrivate: true);
                         break;
+                    case "JESTER":
+                        ActionButtonText = "Sleep (No Action)";
+                        IsActionEnabled = false;
+                        PhaseDescription = $"🌙 NIGHT {round}: You are the Jester. Trick the town into voting you out tomorrow!";
+                        AddSystemMessage($"🌙 NIGHT {round} has fallen. You have no night ability — act suspicious tomorrow so the town votes you out!", isPrivate: true);
+                        break;
                     default:
                         ActionButtonText = "Sleep (No Action)";
                         IsActionEnabled = false;
@@ -799,14 +809,20 @@ public partial class GameViewModel : ObservableObject, IDisposable
                     IsChatEnabled = false;
 
                     bool isLocalMafia = Role.Equals("MAFIA", StringComparison.OrdinalIgnoreCase);
+                    bool isLocalJester = Role.Equals("JESTER", StringComparison.OrdinalIgnoreCase);
                     bool mafiaWon = winner.Equals("MAFIA", StringComparison.OrdinalIgnoreCase);
-                    bool didIWin = (isLocalMafia && mafiaWon) || (!isLocalMafia && !mafiaWon);
+                    bool jesterWon = winner.Equals("JESTER", StringComparison.OrdinalIgnoreCase);
+                    bool didIWin = jesterWon
+                        ? isLocalJester
+                        : (mafiaWon ? isLocalMafia : (!isLocalMafia && !isLocalJester));
 
                     GameOverTitle = didIWin ? "🏆 VICTORY!" : "💀 DEFEAT";
                     GameOverTitleColor = didIWin ? Color.FromArgb("#4CAF50") : Color.FromArgb("#E53935");
-                    GameOverSubtitle = mafiaWon 
-                        ? "The Mafia has taken over the town!" 
-                        : "The Citizens have eliminated the Mafia!";
+                    GameOverSubtitle = jesterWon
+                        ? "The Jester fooled everyone and won!"
+                        : (mafiaWon
+                            ? "The Mafia has taken over the town!"
+                            : "The Citizens have eliminated the Mafia!");
                     GameOverRoleText = $"Your Role: {Role.ToUpper()}";
                     GameOverStatusText = IsLocalPlayerAlive ? "Status: Survived" : "Status: Eliminated";
 
@@ -938,6 +954,7 @@ public partial class GameViewModel : ObservableObject, IDisposable
                 "MAFIA" => "🔫",
                 "DOCTOR" => "💉",
                 "DETECTIVE" => "🕵️",
+                "JESTER" => "🃏",
                 _ => "👤"
             };
             RoleRevealTitle = role;
@@ -961,6 +978,16 @@ public partial class GameViewModel : ObservableObject, IDisposable
                     HasMafiaPartners = false;
                     MafiaPartnersText = string.Empty;
                 }
+            }
+            else if (role == "JESTER")
+            {
+                RoleRevealFactionText = "FACTION: NEUTRAL (CHAOS)";
+                RoleRevealFactionColor = Color.FromArgb("#A855F7");
+                RoleRevealFactionBgColor = Color.FromArgb("#2E1B3B");
+                RoleRevealObjective = "Trick the town into voting you out during the Day Voting phase to win!";
+                RoleRevealAbilities = "• You have no night ability.\n• Act suspicious during the day so players vote to eliminate you.\n• If the Mafia kills you at night, you lose!";
+                HasMafiaPartners = false;
+                MafiaPartnersText = string.Empty;
             }
             else
             {

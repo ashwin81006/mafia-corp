@@ -37,10 +37,13 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
     private bool isHost;
 
     [ObservableProperty]
+    private int maxPlayers = 6;
+
+    [ObservableProperty]
     private string memberCountText = "0 / 6 Players";
 
     [ObservableProperty]
-    private string startStatusText = "Waiting for players to join (6 minimum)...";
+    private string startStatusText = "Waiting for players to join...";
 
     [ObservableProperty]
     private bool canStart = false;
@@ -67,15 +70,15 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
 
     private void UpdateStatus()
     {
-        MemberCountText = $"{LobbyPlayers.Count} / 6 Players";
-        if (LobbyPlayers.Count < 6)
+        MemberCountText = $"{LobbyPlayers.Count} / {MaxPlayers} Players";
+        if (LobbyPlayers.Count < MaxPlayers)
         {
-            StartStatusText = $"Need {6 - LobbyPlayers.Count} more player(s) to start (6 min)";
+            StartStatusText = $"Need {MaxPlayers - LobbyPlayers.Count} more player(s) to start ({MaxPlayers} set)";
             CanStart = false;
         }
         else
         {
-            StartStatusText = IsHost ? "Squad complete! Ready to launch." : "Squad complete! Waiting for Host to start.";
+            StartStatusText = IsHost ? "Lobby full! Ready to start." : "Lobby full! Waiting for Host to start.";
             CanStart = IsHost;
         }
     }
@@ -92,6 +95,11 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
                 if (doc.RootElement.TryGetProperty("roomCode", out var rcProp) && !string.IsNullOrWhiteSpace(rcProp.GetString()))
                 {
                     RoomCode = rcProp.GetString()!;
+                }
+
+                if (doc.RootElement.TryGetProperty("maxPlayers", out var maxProp))
+                {
+                    MaxPlayers = Math.Clamp(maxProp.GetInt32(), 5, 10);
                 }
 
                 Players.Clear();
@@ -146,6 +154,13 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
             {
                 // Ignore for now
             }
+            else if (type == "ERROR")
+            {
+                if (doc.RootElement.TryGetProperty("message", out var errProp))
+                {
+                    StartStatusText = errProp.GetString() ?? "Error occurred.";
+                }
+            }
             else if (type == "ROLE_ASSIGNED")
             {
                 var role = doc.RootElement.GetProperty("role").GetString();
@@ -162,6 +177,23 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
         CopyStatus = "✓ Room Code copied to clipboard!";
         await Task.Delay(2000);
         CopyStatus = "Tap room code to copy";
+    }
+
+    [RelayCommand]
+    private async Task DecreaseMaxPlayersAsync()
+    {
+        if (!IsHost) return;
+        int minAllowed = Math.Max(5, LobbyPlayers.Count);
+        if (MaxPlayers <= minAllowed) return;
+        await _gameClient.SendMessageAsync(new { type = "SET_MAX_PLAYERS", maxPlayers = MaxPlayers - 1 });
+    }
+
+    [RelayCommand]
+    private async Task IncreaseMaxPlayersAsync()
+    {
+        if (!IsHost) return;
+        if (MaxPlayers >= 10) return;
+        await _gameClient.SendMessageAsync(new { type = "SET_MAX_PLAYERS", maxPlayers = MaxPlayers + 1 });
     }
 
     [RelayCommand]
