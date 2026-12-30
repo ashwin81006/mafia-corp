@@ -3,6 +3,7 @@ package com.mafiacorp.server.networking;
 import com.google.gson.Gson;
 import com.mafiacorp.server.game.GameManager;
 import com.mafiacorp.server.protocol.Messages.ClientMessage;
+import com.mafiacorp.server.protocol.Messages.ErrorMessage;
 import com.mafiacorp.server.protocol.Messages.RoomCreated;
 import java.net.InetSocketAddress;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,7 +56,7 @@ public class ConnectionManager extends WebSocketServer {
             if (msg == null) return;
 
             if ("CREATE_ROOM".equals(msg.type)) {
-                String roomCode = roomManager.createRoom();
+                String roomCode = roomManager.createRoom(msg.maxPlayers, msg.actionTimeSeconds, msg.discussionTimeSeconds, msg.votingTimeSeconds);
                 clientRooms.put(clientId, roomCode);
                 sendMessageTo(clientId, new RoomCreated(roomCode));
                 return;
@@ -64,6 +65,7 @@ public class ConnectionManager extends WebSocketServer {
             if ("JOIN_ROOM".equals(msg.type)) {
                 if (msg.roomCode == null || roomManager.getRoom(msg.roomCode) == null) {
                     System.out.println("Invalid room code: " + msg.roomCode + " from Client #" + clientId);
+                    sendMessageTo(clientId, new ErrorMessage("Room '" + msg.roomCode + "' not found."));
                     return;
                 }
                 clientRooms.put(clientId, msg.roomCode.toUpperCase());

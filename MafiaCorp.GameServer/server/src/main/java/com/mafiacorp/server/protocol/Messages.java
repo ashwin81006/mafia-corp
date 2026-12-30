@@ -14,6 +14,9 @@ public class Messages {
         public String message; 
         public Integer targetPlayerId;
         public Integer maxPlayers;
+        public Integer actionTimeSeconds;
+        public Integer discussionTimeSeconds;
+        public Integer votingTimeSeconds;
     }
 
     public static class RoomCreated {
@@ -32,17 +35,28 @@ public class Messages {
         public int hostId;
         public String phase;
         public int maxPlayers;
+        public int actionTimeSeconds;
+        public int discussionTimeSeconds;
+        public int votingTimeSeconds;
 
         public RoomState(String roomCode, List<PlayerInfo> players, int hostId, String phase) {
-            this(roomCode, players, hostId, phase, 6);
+            this(roomCode, players, hostId, phase, 6, 30, 45, 30);
         }
 
         public RoomState(String roomCode, List<PlayerInfo> players, int hostId, String phase, int maxPlayers) {
+            this(roomCode, players, hostId, phase, maxPlayers, 30, 45, 30);
+        }
+
+        public RoomState(String roomCode, List<PlayerInfo> players, int hostId, String phase,
+                         int maxPlayers, int actionTimeSeconds, int discussionTimeSeconds, int votingTimeSeconds) {
             this.roomCode = roomCode;
             this.players = players;
             this.hostId = hostId;
             this.phase = phase;
             this.maxPlayers = maxPlayers;
+            this.actionTimeSeconds = actionTimeSeconds;
+            this.discussionTimeSeconds = discussionTimeSeconds;
+            this.votingTimeSeconds = votingTimeSeconds;
         }
     }
 

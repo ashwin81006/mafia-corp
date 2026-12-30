@@ -25,6 +25,18 @@ public partial class HomeViewModel : ObservableObject
     private string roomCodeToJoin = string.Empty;
 
     [ObservableProperty]
+    private int selectedMaxPlayers = 6;
+
+    [ObservableProperty]
+    private int actionTimeSeconds = 30;
+
+    [ObservableProperty]
+    private int discussionTimeSeconds = 45;
+
+    [ObservableProperty]
+    private int votingTimeSeconds = 30;
+
+    [ObservableProperty]
     private bool isHelpVisible;
 
     public string UserInitial => !string.IsNullOrEmpty(Username) ? Username[..1].ToUpper() : "M";
@@ -126,12 +138,69 @@ public partial class HomeViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void DecreaseSelectedMaxPlayers()
+    {
+        if (SelectedMaxPlayers > 5)
+            SelectedMaxPlayers--;
+    }
+
+    [RelayCommand]
+    private void IncreaseSelectedMaxPlayers()
+    {
+        if (SelectedMaxPlayers < 10)
+            SelectedMaxPlayers++;
+    }
+
+    [RelayCommand]
+    private void DecreaseActionTime()
+    {
+        if (ActionTimeSeconds > 15) ActionTimeSeconds -= 15;
+    }
+
+    [RelayCommand]
+    private void IncreaseActionTime()
+    {
+        if (ActionTimeSeconds < 120) ActionTimeSeconds += 15;
+    }
+
+    [RelayCommand]
+    private void DecreaseDiscussionTime()
+    {
+        if (DiscussionTimeSeconds > 15) DiscussionTimeSeconds -= 15;
+    }
+
+    [RelayCommand]
+    private void IncreaseDiscussionTime()
+    {
+        if (DiscussionTimeSeconds < 120) DiscussionTimeSeconds += 15;
+    }
+
+    [RelayCommand]
+    private void DecreaseVotingTime()
+    {
+        if (VotingTimeSeconds > 15) VotingTimeSeconds -= 15;
+    }
+
+    [RelayCommand]
+    private void IncreaseVotingTime()
+    {
+        if (VotingTimeSeconds < 120) VotingTimeSeconds += 15;
+    }
+
+    [RelayCommand]
     private async Task CreateRoomAsync()
     {
         _isJoiningRoom = false;
         if (await _gameClient.ConnectAsync())
         {
-            await _gameClient.SendMessageAsync(new { type = "CREATE_ROOM" });
+            await _gameClient.SendMessageAsync(new
+            {
+                type = "CREATE_ROOM",
+                maxPlayers = SelectedMaxPlayers,
+                actionTimeSeconds = ActionTimeSeconds,
+                discussionTimeSeconds = DiscussionTimeSeconds,
+                votingTimeSeconds = VotingTimeSeconds
+            });
         }
     }
 

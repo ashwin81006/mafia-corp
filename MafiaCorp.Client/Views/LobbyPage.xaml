@@ -27,54 +27,16 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Host Player Count Stepper (Min 5, Max 10) -->
-            <Border IsVisible="{Binding IsHost}"
-                    BackgroundColor="{StaticResource SurfaceCard}"
-                    Stroke="{StaticResource BorderSubtle}"
-                    StrokeShape="RoundRectangle 10"
-                    Padding="12,8">
-                <Grid ColumnDefinitions="*, Auto, Auto, Auto" ColumnSpacing="8" VerticalOptions="Center">
-                    <VerticalStackLayout Grid.Column="0" Spacing="0" VerticalOptions="Center">
-                        <Label Text="LOBBY SIZE" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="1" />
-                        <Label Text="Min 5 • Max 10" FontSize="9" TextColor="{StaticResource OnSurfaceMuted}" />
-                    </VerticalStackLayout>
-                    <Button Grid.Column="1"
-                            Text="−"
-                            Command="{Binding DecreaseMaxPlayersCommand}"
-                            WidthRequest="34"
-                            HeightRequest="34"
-                            CornerRadius="8"
-                            BackgroundColor="{StaticResource SurfaceVariant}"
-                            TextColor="{StaticResource OnBackground}"
-                            FontAttributes="Bold"
-                            FontSize="16"
-                            Padding="0" />
-                    <Label Grid.Column="2"
-                           Text="{Binding MaxPlayers}"
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource OnBackground}"
-                           VerticalOptions="Center"
-                           HorizontalOptions="Center"
-                           WidthRequest="26"
-                           HorizontalTextAlignment="Center" />
-                    <Button Grid.Column="3"
-                            Text="+"
-                            Command="{Binding IncreaseMaxPlayersCommand}"
-                            WidthRequest="34"
-                            HeightRequest="34"
-                            CornerRadius="8"
-                            BackgroundColor="{StaticResource SurfaceVariant}"
-                            TextColor="{StaticResource OnBackground}"
-                            FontAttributes="Bold"
-                            FontSize="16"
-                            Padding="0" />
-                </Grid>
-            </Border>
-
             <!-- Status Guidance Banner -->
             <Border BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="10,6">
-                <Label Text="{Binding StartStatusText}" FontSize="11" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="{Binding StartStatusText}" FontSize="11" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Label Text="{Binding ActionTimeSeconds, StringFormat='Night: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
+                        <Label Text="{Binding DiscussionTimeSeconds, StringFormat='Discuss: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
+                        <Label Text="{Binding VotingTimeSeconds, StringFormat='Vote: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
             </Border>
 
             <!-- Start Game Button -->

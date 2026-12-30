@@ -28,6 +28,10 @@ public partial class GamePlayer : ObservableObject
     private string role = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayText))]
+    private bool isMafiaTeammate = false;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CardStroke))]
     [NotifyPropertyChangedFor(nameof(CardBackground))]
     [NotifyPropertyChangedFor(nameof(CardStrokeThickness))]
@@ -40,7 +44,7 @@ public partial class GamePlayer : ObservableObject
     public string Initial => !string.IsNullOrEmpty(Username) ? Username[..1].ToUpper() : "?";
 
     public string DisplayText => IsAlive 
-        ? Username 
+        ? (IsMafiaTeammate ? $"{Username} [MAFIA]" : Username)
         : (!string.IsNullOrEmpty(Role) ? $"{Username} ({Role})" : Username);
 }
 
@@ -64,6 +68,11 @@ public partial class GameViewModel : ObservableObject, IDisposable
     private readonly GameClientService _gameClient;
     private CancellationTokenSource? _timerCts;
     private CancellationTokenSource? _roleRevealCts;
+    private readonly HashSet<string> _mafiaPartnerNames = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool IsMafiaSideRole =>
+        Role.Equals("MAFIA", StringComparison.OrdinalIgnoreCase) ||
+        Role.Equals("GODFATHER", StringComparison.OrdinalIgnoreCase);
 
     [ObservableProperty]
     private string role = string.Empty;
@@ -72,6 +81,10 @@ public partial class GameViewModel : ObservableObject, IDisposable
     {
         switch (value.ToUpper())
         {
+            case "GODFATHER":
+                RoleIcon = "🎩";
+                RoleColor = Color.FromArgb("#DC2626");
+                break;
             case "MAFIA":
                 RoleIcon = "🔫";
                 RoleColor = Color.FromArgb("#EF4444");
@@ -170,7 +183,7 @@ public partial class GameViewModel : ObservableObject, IDisposable
     private string roleRevealAbilities = string.Empty;
 
     [ObservableProperty]
-    private string roleRevealCountdownText = "Game begins in 5s...";
+    private string roleRevealCountdownText = "Close (8s)";
 
     [ObservableProperty]
     private string mafiaPartnersText = string.Empty;
@@ -381,9 +394,30 @@ public partial class GameViewModel : ObservableObject, IDisposable
                 }
 
                 UpdateRosterTabStyles();
+                ApplyMafiaTeammateTags();
             }
         }
         catch { }
+    }
+
+    private void ApplyMafiaTeammateTags()
+    {
+        if (!IsMafiaSideRole || _mafiaPartnerNames.Count == 0) return;
+
+        foreach (var p in Players)
+        {
+            if (_mafiaPartnerNames.Contains(p.Username))
+            {
+                p.IsMafiaTeammate = true;
+            }
+        }
+        foreach (var p in AlivePlayers)
+        {
+            if (_mafiaPartnerNames.Contains(p.Username))
+            {
+                p.IsMafiaTeammate = true;
+            }
+        }
     }
 
     private void StartTimer(int seconds)
@@ -489,9 +523,11 @@ public partial class GameViewModel : ObservableObject, IDisposable
         // Configure living vs eliminated player interaction
         if (IsLocalPlayerAlive)
         {
-            // Public chat is only permitted during DAY and VOTING phases for living players
-            IsChatEnabled = (newPhase == "DAY" || newPhase == "VOTING");
-            ChatPlaceholder = IsChatEnabled ? "Send a message..." : "Chat is disabled during the night...";
+            bool canMafiaNightChat = (newPhase == "NIGHT" && IsMafiaSideRole);
+            IsChatEnabled = (newPhase == "DAY" || newPhase == "VOTING" || canMafiaNightChat);
+            ChatPlaceholder = canMafiaNightChat
+                ? "Private Mafia Night Chat..."
+                : (IsChatEnabled ? "Send a message..." : "Chat is disabled during the night...");
         }
         else
         {
@@ -510,11 +546,17 @@ public partial class GameViewModel : ObservableObject, IDisposable
             {
                 switch (Role.ToUpper())
                 {
-                    case "MAFIA":
+                    case "GODFATHER":
                         ActionButtonText = "Kill Target";
                         IsActionEnabled = true;
-                        PhaseDescription = $"🌙 NIGHT {round}: Select a victim from Alive Citizens & tap 'Kill Target'.";
-                        AddSystemMessage($"🌙 NIGHT {round} has fallen. Select a victim from Alive Citizens and click 'Kill Target'!", isPrivate: true);
+                        PhaseDescription = $"🌙 NIGHT {round}: Select a victim from Alive Players & tap 'Kill Target'.";
+                        AddSystemMessage($"🌙 NIGHT {round} has fallen. As Godfather, select tonight's victim and click 'Kill Target'!", isPrivate: true);
+                        break;
+                    case "MAFIA":
+                        ActionButtonText = "Godfather Picks Target";
+                        IsActionEnabled = false;
+                        PhaseDescription = $"🌙 NIGHT {round}: The Godfather chooses tonight's victim. Coordinate in Mafia Night Chat!";
+                        AddSystemMessage($"🌙 NIGHT {round} has fallen. The Godfather selects tonight's target while you carry out the hit. Use Night Chat to coordinate!", isPrivate: true);
                         break;
                     case "DOCTOR":
                         ActionButtonText = "Protect Target";
@@ -808,7 +850,7 @@ public partial class GameViewModel : ObservableObject, IDisposable
                     ActionButtonText = "Match Finished";
                     IsChatEnabled = false;
 
-                    bool isLocalMafia = Role.Equals("MAFIA", StringComparison.OrdinalIgnoreCase);
+                    bool isLocalMafia = IsMafiaSideRole;
                     bool isLocalJester = Role.Equals("JESTER", StringComparison.OrdinalIgnoreCase);
                     bool mafiaWon = winner.Equals("MAFIA", StringComparison.OrdinalIgnoreCase);
                     bool jesterWon = winner.Equals("JESTER", StringComparison.OrdinalIgnoreCase);
@@ -863,7 +905,8 @@ public partial class GameViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(ChatInput) || !IsChatEnabled || !IsLocalPlayerAlive) return;
 
-        await _gameClient.SendMessageAsync(new { type = "CHAT_MESSAGE", message = ChatInput });
+        var msgType = (Phase == "NIGHT" && IsMafiaSideRole) ? "MAFIA_CHAT_MESSAGE" : "CHAT_MESSAGE";
+        await _gameClient.SendMessageAsync(new { type = msgType, message = ChatInput });
         ChatInput = string.Empty;
     }
 
@@ -884,8 +927,15 @@ public partial class GameViewModel : ObservableObject, IDisposable
                 return;
             }
 
+            if (IsMafiaSideRole && SelectedPlayer.IsMafiaTeammate)
+            {
+                AddSystemMessage("⚠️ You cannot target a fellow Mafia member!", isPrivate: true);
+                return;
+            }
+
             string action = Role.ToUpper() switch
             {
+                "GODFATHER" => "KILL",
                 "MAFIA" => "KILL",
                 "DOCTOR" => "PROTECT",
                 "DETECTIVE" => "INVESTIGATE",
@@ -926,20 +976,40 @@ public partial class GameViewModel : ObservableObject, IDisposable
         try
         {
             using var doc = JsonDocument.Parse(json);
+            var previousRole = Role;
             var assignedRole = doc.RootElement.GetProperty("role").GetString() ?? "CITIZEN";
             Role = assignedRole;
 
             List<string> partners = new();
+            _mafiaPartnerNames.Clear();
             if (doc.RootElement.TryGetProperty("mafiaPartners", out var mpProp) && mpProp.ValueKind == JsonValueKind.Array)
             {
                 foreach (var item in mpProp.EnumerateArray())
                 {
                     var pName = item.GetString();
-                    if (!string.IsNullOrEmpty(pName)) partners.Add(pName);
+                    if (!string.IsNullOrEmpty(pName))
+                    {
+                        partners.Add(pName);
+                        _mafiaPartnerNames.Add(pName);
+                    }
                 }
             }
 
-            ShowRoleRevealOverlay(assignedRole, partners);
+            ApplyMafiaTeammateTags();
+
+            bool isGodfatherPromotion = !string.IsNullOrEmpty(previousRole)
+                                        && previousRole.Equals("MAFIA", StringComparison.OrdinalIgnoreCase)
+                                        && assignedRole.Equals("GODFATHER", StringComparison.OrdinalIgnoreCase);
+
+            if (isGodfatherPromotion)
+            {
+                AddSystemMessage("🎩 The Godfather has fallen! You have been promoted to GODFATHER — you now choose who to kill!", isPrivate: true);
+                UpdatePhaseState(Phase, CurrentRound);
+            }
+            else
+            {
+                ShowRoleRevealOverlay(assignedRole, partners);
+            }
         }
         catch { }
     }
@@ -951,6 +1021,7 @@ public partial class GameViewModel : ObservableObject, IDisposable
         {
             RoleRevealIcon = role switch
             {
+                "GODFATHER" => "🎩",
                 "MAFIA" => "🔫",
                 "DOCTOR" => "💉",
                 "DETECTIVE" => "🕵️",
@@ -959,13 +1030,15 @@ public partial class GameViewModel : ObservableObject, IDisposable
             };
             RoleRevealTitle = role;
 
-            if (role == "MAFIA")
+            if (role == "GODFATHER" || role == "MAFIA")
             {
                 RoleRevealFactionText = "FACTION: MAFIA";
                 RoleRevealFactionColor = Color.FromArgb("#EF4444");
                 RoleRevealFactionBgColor = Color.FromArgb("#3B1B1E");
                 RoleRevealObjective = "Outnumber or eliminate all town members to take control of the city.";
-                RoleRevealAbilities = "• Coordinate with fellow mafia and vote to execute a victim every night.\n• Blend in during the day to avoid suspicion.";
+                RoleRevealAbilities = role == "GODFATHER"
+                    ? "• Choose tonight's target to eliminate.\n• Coordinate privately with fellow Mafia during Night Chat and blend in during the day."
+                    : "• Carry out the Godfather's kill order and coordinate privately in Night Chat.\n• If the Godfather dies, you become the new Godfather!";
 
                 var otherPartners = partners.Where(p => !p.Equals(Username, StringComparison.OrdinalIgnoreCase)).ToList();
                 if (otherPartners.Any())
@@ -1040,8 +1113,8 @@ public partial class GameViewModel : ObservableObject, IDisposable
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
                     RoleRevealCountdownText = count > 0 
-                        ? $"Role Card ({count}s)" 
-                        : "Ready!";
+                        ? $"Close ({count}s)" 
+                        : "Close";
                 });
                 if (count == 0) break;
                 try

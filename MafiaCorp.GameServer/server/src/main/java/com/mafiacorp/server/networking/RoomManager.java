@@ -14,6 +14,10 @@ public class RoomManager {
     }
 
     public String createRoom() {
+        return createRoom(null, null, null, null);
+    }
+
+    public String createRoom(Integer maxPlayers, Integer actionTimeSeconds, Integer discussionTimeSeconds, Integer votingTimeSeconds) {
         String roomCode;
         do {
             roomCode = generateRoomCode();
@@ -25,8 +29,9 @@ public class RoomManager {
                 connectionManager::sendMessageTo,
                 (excludeId, msg) -> broadcastToRoom(finalRoomCode, excludeId, msg)
         );
+        gameManager.applyInitialConfig(maxPlayers, actionTimeSeconds, discussionTimeSeconds, votingTimeSeconds);
         rooms.put(roomCode, gameManager);
-        System.out.println("Room Created: " + roomCode);
+        System.out.println("Room Created: " + roomCode + " (maxPlayers=" + gameManager.getMaxPlayers() + ")");
         return roomCode;
     }
 

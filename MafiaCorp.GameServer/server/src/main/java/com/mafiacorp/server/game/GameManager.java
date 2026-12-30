@@ -20,10 +20,16 @@ public class GameManager {
 
     private static final int MIN_PLAYERS = 5;
     private static final int MAX_PLAYERS_LIMIT = 10;
+    private static final int MIN_TIME_SECONDS = 15;
+    private static final int MAX_TIME_SECONDS = 120;
+    private static final int TIME_STEP_SECONDS = 15;
 
     private GameState currentState = GameState.WAITING_FOR_PLAYERS;
     private int hostId = -1;
     private int maxPlayers = 6;
+    private int actionTimeSeconds = 30;
+    private int discussionTimeSeconds = 45;
+    private int votingTimeSeconds = 30;
     private Instant gameStartTime;
 
     public ConcurrentHashMap<Integer, Player> getPlayers() {
@@ -49,11 +55,59 @@ public class GameManager {
         this.broadcastToOthers = broadcastToOthers;
     }
 
+    public int getMaxPlayers() {
+        return maxPlayers;
+    }
+
+    public void setInitialMaxPlayers(int requestedMax) {
+        this.maxPlayers = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS_LIMIT, requestedMax));
+    }
+
+    public void applyInitialConfig(Integer maxPlayers, Integer actionSec, Integer discussionSec, Integer votingSec) {
+        if (maxPlayers != null) {
+            setInitialMaxPlayers(maxPlayers);
+        }
+        if (actionSec != null) {
+            this.actionTimeSeconds = snapTimerSeconds(actionSec);
+        }
+        if (discussionSec != null) {
+            this.discussionTimeSeconds = snapTimerSeconds(discussionSec);
+        }
+        if (votingSec != null) {
+            this.votingTimeSeconds = snapTimerSeconds(votingSec);
+        }
+    }
+
+    private int snapTimerSeconds(int raw) {
+        int clamped = Math.max(MIN_TIME_SECONDS, Math.min(MAX_TIME_SECONDS, raw));
+        int stepped = Math.round((float) clamped / TIME_STEP_SECONDS) * TIME_STEP_SECONDS;
+        return Math.max(MIN_TIME_SECONDS, Math.min(MAX_TIME_SECONDS, stepped));
+    }
+
+    private RoomState buildRoomState() {
+        return new RoomState(
+                roomCode,
+                getPlayerInfos(),
+                hostId,
+                currentState.name(),
+                maxPlayers,
+                actionTimeSeconds,
+                discussionTimeSeconds,
+                votingTimeSeconds
+        );
+    }
+
+    private boolean isMafiaSide(Player p) {
+        return p != null && (p.getRole() == Role.MAFIA || p.getRole() == Role.GODFATHER);
+    }
+
     public synchronized void handleClientMessage(int clientId, ClientMessage msg) {
         if ("JOIN_ROOM".equals(msg.type)) {
             handleJoinRoom(clientId, msg.username, msg.userId);
         } else if ("SET_MAX_PLAYERS".equals(msg.type)) {
             handleSetMaxPlayers(clientId, msg.maxPlayers);
+        } else if ("SET_ROOM_CONFIG".equals(msg.type)) {
+            handleSetRoomConfig(clientId, msg);
         } else if ("START_GAME".equals(msg.type)) {
             handleStartGame(clientId);
         } else if ("PUBLIC_CHAT_MESSAGE".equals(msg.type) || "CHAT_MESSAGE".equals(msg.type)) {
@@ -88,7 +142,7 @@ public class GameManager {
         players.put(clientId, newPlayer);
 
         // Tell the new client the room state
-        sendMessageTo(clientId, new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
+        sendMessageTo(clientId, buildRoomState());
 
         // Broadcast to others
         broadcastToOthers.accept(clientId, new PlayerJoined(new PlayerInfo(clientId, username, true)));
@@ -101,7 +155,27 @@ public class GameManager {
         int clamped = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS_LIMIT, requestedMax));
         clamped = Math.max(clamped, players.size());
         this.maxPlayers = clamped;
-        broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
+        broadcastAll(buildRoomState());
+    }
+
+    private void handleSetRoomConfig(int clientId, ClientMessage msg) {
+        if (clientId != hostId || currentState != GameState.WAITING_FOR_PLAYERS) {
+            return;
+        }
+        if (msg.maxPlayers != null) {
+            int clamped = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS_LIMIT, msg.maxPlayers));
+            this.maxPlayers = Math.max(clamped, players.size());
+        }
+        if (msg.actionTimeSeconds != null) {
+            this.actionTimeSeconds = snapTimerSeconds(msg.actionTimeSeconds);
+        }
+        if (msg.discussionTimeSeconds != null) {
+            this.discussionTimeSeconds = snapTimerSeconds(msg.discussionTimeSeconds);
+        }
+        if (msg.votingTimeSeconds != null) {
+            this.votingTimeSeconds = snapTimerSeconds(msg.votingTimeSeconds);
+        }
+        broadcastAll(buildRoomState());
     }
 
     public synchronized void removePlayer(int clientId) {
@@ -113,7 +187,7 @@ public class GameManager {
             hostId = players.keySet().iterator().next();
             players.get(hostId).setHost(true);
             // Broadcast room state again to update host
-            broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
+            broadcastAll(buildRoomState());
         }
 
         if (players.isEmpty()) {
@@ -135,8 +209,8 @@ public class GameManager {
     private void handleStartGame(int clientId) {
         if (clientId != hostId || currentState != GameState.WAITING_FOR_PLAYERS) return;
         
-        if (players.size() < MIN_PLAYERS || players.size() < maxPlayers) {
-            System.out.println("Cannot start: Need " + maxPlayers + " players, have " + players.size());
+        if (players.size() < MIN_PLAYERS || players.size() > maxPlayers) {
+            System.out.println("Cannot start: Need between " + MIN_PLAYERS + " and " + maxPlayers + " players, have " + players.size());
             return;
         }
 
@@ -146,17 +220,19 @@ public class GameManager {
         broadcastAll(new GameStarting());
 
         // Broadcast current ROOM_STATE so clients entering GamePage have full roster
-        broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
+        broadcastAll(buildRoomState());
 
-        // Assign Roles (5-10 players): 1-3 Mafia, 1 Doctor, 1 Detective, 1 Jester, rest Citizens
+        // Assign Roles:
+        // 5-7 players: 1 Godfather (only Mafia-side role), 1 Doctor, 1 Detective, 1 Jester, rest Citizens
+        // 8-10 players: 1 Godfather + 1 Mafia, 1 Doctor, 1 Detective, 1 Jester, rest Citizens
         List<Player> playerList = new ArrayList<>(players.values());
         Collections.shuffle(playerList);
 
         int total = playerList.size();
-        int mafiaCount = total >= 10 ? 3 : (total >= 7 ? 2 : 1);
         int idx = 0;
 
-        for (int i = 0; i < mafiaCount; i++) {
+        playerList.get(idx++).setRole(Role.GODFATHER);
+        if (total >= 8) {
             playerList.get(idx++).setRole(Role.MAFIA);
         }
         playerList.get(idx++).setRole(Role.DOCTOR);
@@ -167,17 +243,17 @@ public class GameManager {
         }
 
         List<Integer> mafiaIds = playerList.stream()
-                .filter(p -> p.getRole() == Role.MAFIA)
+                .filter(this::isMafiaSide)
                 .map(Player::getId)
                 .collect(Collectors.toList());
 
         List<String> mafiaPartners = playerList.stream()
-                .filter(p -> p.getRole() == Role.MAFIA)
+                .filter(this::isMafiaSide)
                 .map(Player::getUsername)
                 .collect(Collectors.toList());
 
         for (Player p : playerList) {
-            if (p.getRole() == Role.MAFIA) {
+            if (isMafiaSide(p)) {
                 sendMessageTo(p.getId(), new RoleAssigned(p.getRole().name(), mafiaIds, mafiaPartners));
             } else {
                 sendMessageTo(p.getId(), new RoleAssigned(p.getRole().name(), null, null));
@@ -194,9 +270,9 @@ public class GameManager {
         doctorTargetId = null;
         detectiveActed = false;
 
-        broadcastAll(new PhaseChanged(currentState.name(), 30, roundNumber));
+        broadcastAll(new PhaseChanged(currentState.name(), actionTimeSeconds, roundNumber));
 
-        schedulePhaseTransition(this::resolveNight, 30);
+        schedulePhaseTransition(this::resolveNight, actionTimeSeconds);
     }
 
     private synchronized void handleNightAction(int clientId, Integer targetId, String actionType) {
@@ -213,14 +289,28 @@ public class GameManager {
             return;
         }
 
-        if (p.getRole() == Role.MAFIA && ("KILL".equalsIgnoreCase(actionType) || actionType == null || actionType.isEmpty())) {
+        // Mafia-side (Godfather / Mafia) cannot target each other
+        if (isMafiaSide(p) && isMafiaSide(target)) {
+            sendMessageTo(clientId, new ErrorMessage("You cannot target a fellow Mafia member."));
+            return;
+        }
+
+        boolean godfatherAlive = players.values().stream().anyMatch(pl -> pl.isAlive() && pl.getRole() == Role.GODFATHER);
+
+        if (p.getRole() == Role.GODFATHER && ("KILL".equalsIgnoreCase(actionType) || actionType == null || actionType.isEmpty())) {
             mafiaTargetId = targetId;
+        } else if (p.getRole() == Role.MAFIA && ("KILL".equalsIgnoreCase(actionType) || actionType == null || actionType.isEmpty())) {
+            // Godfather selects the target while alive; Mafia performs the kill.
+            // If no Godfather is alive, Mafia selects directly.
+            if (!godfatherAlive) {
+                mafiaTargetId = targetId;
+            }
         } else if (p.getRole() == Role.DOCTOR && ("PROTECT".equalsIgnoreCase(actionType) || "HEAL".equalsIgnoreCase(actionType))) {
             doctorTargetId = targetId;
         } else if (p.getRole() == Role.DETECTIVE && ("INVESTIGATE".equalsIgnoreCase(actionType) || actionType == null || actionType.isEmpty())) {
             if (!detectiveActed) {
                 detectiveActed = true;
-                String result = (target.getRole() == Role.MAFIA) ? "SUSPICIOUS" : "NOT_SUSPICIOUS";
+                String result = isMafiaSide(target) ? "SUSPICIOUS" : "NOT_SUSPICIOUS";
                 sendMessageTo(clientId, new InvestigationResult(targetId, result));
             }
         }
@@ -247,11 +337,19 @@ public class GameManager {
                     victimId = mafiaTargetId;
                     victimName = victim.getUsername();
                     victimRole = victim.getRole() != null ? victim.getRole().name() : "CITIZEN";
-                    for (Player p : players.values()) {
-                        if (p.isAlive() && p.getRole() == Role.MAFIA) {
-                            p.incrementKills();
-                        }
+
+                    // If regular Mafia is alive, Mafia performs the kill; otherwise Godfather kills directly
+                    Player killer = players.values().stream()
+                            .filter(p -> p.isAlive() && p.getRole() == Role.MAFIA)
+                            .findFirst()
+                            .orElseGet(() -> players.values().stream()
+                                    .filter(p -> p.isAlive() && p.getRole() == Role.GODFATHER)
+                                    .findFirst()
+                                    .orElse(null));
+                    if (killer != null) {
+                        killer.incrementKills();
                     }
+                    promoteMafiaIfGodfatherDied();
                 }
             }
         }
@@ -262,7 +360,7 @@ public class GameManager {
     private void transitionToDay(Integer victimId, String victimName, String victimRole, boolean doctorSaved) {
         currentState = GameState.DAY;
         // 1. Broadcast Day PhaseChanged FIRST so dawn announcement appears before casualty report
-        broadcastAll(new PhaseChanged(currentState.name(), 45, roundNumber));
+        broadcastAll(new PhaseChanged(currentState.name(), discussionTimeSeconds, roundNumber));
 
         // 2. Broadcast night casualties or doctor save SECOND
         if (doctorSaved && victimId != null) {
@@ -278,7 +376,7 @@ public class GameManager {
             return;
         }
 
-        schedulePhaseTransition(this::transitionToVoting, 45);
+        schedulePhaseTransition(this::transitionToVoting, discussionTimeSeconds);
     }
 
     private synchronized void transitionToVoting() {
@@ -286,8 +384,8 @@ public class GameManager {
         currentState = GameState.VOTING;
         votes.clear();
         broadcastAll(new VotingStarted());
-        broadcastAll(new PhaseChanged(currentState.name(), 30, roundNumber));
-        schedulePhaseTransition(this::resolveVoting, 30);
+        broadcastAll(new PhaseChanged(currentState.name(), votingTimeSeconds, roundNumber));
+        schedulePhaseTransition(this::resolveVoting, votingTimeSeconds);
     }
 
     private synchronized void handleCastVote(int clientId, Integer targetId) {
@@ -371,6 +469,9 @@ public class GameManager {
         // 2. Broadcast elimination verdict SECOND (if someone was eliminated)
         if (eliminatedId != null && !tie && eliminatedName != null) {
             broadcastAll(new PlayerEliminated(eliminatedId, eliminatedName, eliminatedRole));
+            if ("GODFATHER".equals(eliminatedRole)) {
+                promoteMafiaIfGodfatherDied();
+            }
         }
 
         String winner = jesterWon ? "JESTER" : getWinningFaction();
@@ -384,9 +485,34 @@ public class GameManager {
         }
     }
 
+    private void promoteMafiaIfGodfatherDied() {
+        boolean godfatherAlive = players.values().stream()
+                .anyMatch(p -> p.isAlive() && p.getRole() == Role.GODFATHER);
+        if (godfatherAlive) return;
+
+        Player survivingMafia = players.values().stream()
+                .filter(p -> p.isAlive() && p.getRole() == Role.MAFIA)
+                .findFirst()
+                .orElse(null);
+        if (survivingMafia == null) return;
+
+        survivingMafia.setRole(Role.GODFATHER);
+        List<Integer> mafiaIds = players.values().stream()
+                .filter(this::isMafiaSide)
+                .map(Player::getId)
+                .collect(Collectors.toList());
+        List<String> mafiaPartners = players.values().stream()
+                .filter(this::isMafiaSide)
+                .map(Player::getUsername)
+                .collect(Collectors.toList());
+
+        sendMessageTo(survivingMafia.getId(), new RoleAssigned(Role.GODFATHER.name(), mafiaIds, mafiaPartners));
+        System.out.println("Godfather died! Promoted Mafia " + survivingMafia.getUsername() + " to GODFATHER.");
+    }
+
     private String getWinningFaction() {
-        long aliveMafia = players.values().stream().filter(p -> p.isAlive() && p.getRole() == Role.MAFIA).count();
-        long aliveNonMafia = players.values().stream().filter(p -> p.isAlive() && p.getRole() != Role.MAFIA).count();
+        long aliveMafia = players.values().stream().filter(p -> p.isAlive() && isMafiaSide(p)).count();
+        long aliveNonMafia = players.values().stream().filter(p -> p.isAlive() && !isMafiaSide(p)).count();
 
         if (aliveMafia == 0) {
             return "CITIZENS";
@@ -424,8 +550,8 @@ public class GameManager {
                 Map<String, Object> pData = new HashMap<>();
                 pData.put("userId", p.getUserId());
                 pData.put("role", p.getRole().name());
-                boolean won = (winner.equals("MAFIA") && p.getRole() == Role.MAFIA)
-                        || (winner.equals("CITIZENS") && p.getRole() != Role.MAFIA && p.getRole() != Role.JESTER)
+                boolean won = (winner.equals("MAFIA") && isMafiaSide(p))
+                        || (winner.equals("CITIZENS") && !isMafiaSide(p) && p.getRole() != Role.JESTER)
                         || (winner.equals("JESTER") && p.getRole() == Role.JESTER);
                 pData.put("won", won);
                 pData.put("survived", p.isAlive());
@@ -465,7 +591,7 @@ public class GameManager {
             phaseTask.cancel(false);
         }
         
-        broadcastAll(new RoomState(roomCode, getPlayerInfos(), hostId, currentState.name(), maxPlayers));
+        broadcastAll(buildRoomState());
     }
 
     private void handlePublicChat(int clientId, String message) {
@@ -479,11 +605,11 @@ public class GameManager {
     private void handleMafiaChat(int clientId, String message) {
         if (currentState != GameState.NIGHT) return;
         Player p = players.get(clientId);
-        if (p == null || !p.isAlive() || p.getRole() != Role.MAFIA) return;
+        if (p == null || !p.isAlive() || !isMafiaSide(p)) return;
 
         ChatMessage chatMsg = new ChatMessage("MAFIA_CHAT_MESSAGE", clientId, message);
         for (Player other : players.values()) {
-            if (other.isAlive() && other.getRole() == Role.MAFIA) {
+            if (other.isAlive() && isMafiaSide(other)) {
                 sendMessageTo(other.getId(), chatMsg);
             }
         }

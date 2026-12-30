@@ -345,29 +345,19 @@
                             </HorizontalStackLayout>
                         </Border>
 
-                        <!-- 8-Second Countdown & Dismiss Button -->
-                        <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                            <Border BackgroundColor="#222230" 
-                                    StrokeShape="RoundRectangle 8" 
-                                    Padding="14,6" 
-                                    HorizontalOptions="Center">
-                                <Label Text="{Binding RoleRevealCountdownText}" 
-                                       FontSize="13" 
-                                       FontAttributes="Bold" 
-                                       TextColor="#FFE082" 
-                                       HorizontalOptions="Center" />
-                            </Border>
-
-                            <Button Text="Dismiss ✕" 
-                                    Command="{Binding DismissRoleRevealCommand}"
-                                    BackgroundColor="#374151"
-                                    TextColor="#F3F4F6"
-                                    FontSize="12"
-                                    FontAttributes="Bold"
-                                    CornerRadius="8"
-                                    HeightRequest="34"
-                                    Padding="12,0" />
-                        </HorizontalStackLayout>
+                        <!-- Single Close Button with Countdown -->
+                        <Button Text="{Binding RoleRevealCountdownText}" 
+                                Command="{Binding DismissRoleRevealCommand}"
+                                BackgroundColor="#2A2A38"
+                                BorderColor="{StaticResource BorderHighlight}"
+                                BorderWidth="1"
+                                TextColor="#FFE082"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                CornerRadius="8"
+                                HeightRequest="38"
+                                Padding="18,0"
+                                HorizontalOptions="Center" />
 
                     </VerticalStackLayout>
                 </ScrollView>

@@ -40,6 +40,15 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
     private int maxPlayers = 6;
 
     [ObservableProperty]
+    private int actionTimeSeconds = 30;
+
+    [ObservableProperty]
+    private int discussionTimeSeconds = 45;
+
+    [ObservableProperty]
+    private int votingTimeSeconds = 30;
+
+    [ObservableProperty]
     private string memberCountText = "0 / 6 Players";
 
     [ObservableProperty]
@@ -71,14 +80,21 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
     private void UpdateStatus()
     {
         MemberCountText = $"{LobbyPlayers.Count} / {MaxPlayers} Players";
-        if (LobbyPlayers.Count < MaxPlayers)
+        if (LobbyPlayers.Count < 5)
         {
-            StartStatusText = $"Need {MaxPlayers - LobbyPlayers.Count} more player(s) to start ({MaxPlayers} set)";
+            StartStatusText = $"Need {5 - LobbyPlayers.Count} more player(s) to start (min 5, max {MaxPlayers})";
+            CanStart = false;
+        }
+        else if (LobbyPlayers.Count > MaxPlayers)
+        {
+            StartStatusText = $"Too many players ({LobbyPlayers.Count}/{MaxPlayers}).";
             CanStart = false;
         }
         else
         {
-            StartStatusText = IsHost ? "Lobby full! Ready to start." : "Lobby full! Waiting for Host to start.";
+            StartStatusText = IsHost
+                ? $"Ready to start! ({LobbyPlayers.Count}/{MaxPlayers} players)"
+                : $"Ready ({LobbyPlayers.Count}/{MaxPlayers}) — Waiting for Host to start.";
             CanStart = IsHost;
         }
     }
@@ -100,6 +116,18 @@ public partial class LobbyViewModel : ObservableObject, IDisposable
                 if (doc.RootElement.TryGetProperty("maxPlayers", out var maxProp))
                 {
                     MaxPlayers = Math.Clamp(maxProp.GetInt32(), 5, 10);
+                }
+                if (doc.RootElement.TryGetProperty("actionTimeSeconds", out var actProp))
+                {
+                    ActionTimeSeconds = Math.Clamp(actProp.GetInt32(), 15, 120);
+                }
+                if (doc.RootElement.TryGetProperty("discussionTimeSeconds", out var discProp))
+                {
+                    DiscussionTimeSeconds = Math.Clamp(discProp.GetInt32(), 15, 120);
+                }
+                if (doc.RootElement.TryGetProperty("votingTimeSeconds", out var voteProp))
+                {
+                    VotingTimeSeconds = Math.Clamp(voteProp.GetInt32(), 15, 120);
                 }
 
                 Players.Clear();
