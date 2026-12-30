@@ -15,6 +15,7 @@ import com.google.gson.Gson;
 public class GameManager {
     private final String roomCode;
     private final ConcurrentHashMap<Integer, Player> players = new ConcurrentHashMap<>();
+    private final List<Integer> joinOrder = new CopyOnWriteArrayList<>();
     private final BiConsumer<Integer, Object> sendToClient;
     private final BiConsumer<Integer, Object> broadcastToOthers;
 
@@ -140,6 +141,9 @@ public class GameManager {
         }
         
         players.put(clientId, newPlayer);
+        if (!joinOrder.contains(clientId)) {
+            joinOrder.add(clientId);
+        }
 
         // Tell the new client the room state
         sendMessageTo(clientId, buildRoomState());
@@ -178,15 +182,34 @@ public class GameManager {
         broadcastAll(buildRoomState());
     }
 
+    public synchronized boolean kickPlayer(int requesterId, int targetId) {
+        if (requesterId != hostId || currentState != GameState.WAITING_FOR_PLAYERS || targetId == hostId) {
+            return false;
+        }
+        if (!players.containsKey(targetId)) {
+            return false;
+        }
+        players.remove(targetId);
+        joinOrder.remove(Integer.valueOf(targetId));
+        broadcastAll(new PlayerLeft(targetId));
+        broadcastAll(buildRoomState());
+        return true;
+    }
+
     public synchronized void removePlayer(int clientId) {
         players.remove(clientId);
+        joinOrder.remove(Integer.valueOf(clientId));
         broadcastAll(new PlayerLeft(clientId));
 
-        if (clientId == hostId && !players.isEmpty()) {
-            // Reassign host
-            hostId = players.keySet().iterator().next();
-            players.get(hostId).setHost(true);
-            // Broadcast room state again to update host
+        if (clientId == hostId && !joinOrder.isEmpty()) {
+            // Reassign host to the second joined player (next in joinOrder)
+            hostId = joinOrder.get(0);
+            Player nextHost = players.get(hostId);
+            if (nextHost != null) {
+                nextHost.setHost(true);
+            }
+            broadcastAll(buildRoomState());
+        } else if (!players.isEmpty()) {
             broadcastAll(buildRoomState());
         }
 

@@ -7,62 +7,61 @@
              Title="Home">
 
     <Grid>
-        <!-- Main Content -->
-        <Grid RowDefinitions="Auto, *" Padding="12,8" RowSpacing="8">
+        <!-- Main Content (Centered cleanly on PC, scrollable on small screens) -->
+        <ScrollView VerticalScrollBarVisibility="Never">
+            <VerticalStackLayout Spacing="10"
+                                 Padding="14,10"
+                                 MaximumWidthRequest="1060"
+                                 HorizontalOptions="Fill"
+                                 VerticalOptions="Center">
 
-            <!-- Top Navigation Bar -->
-            <Border Grid.Row="0"
-                    BackgroundColor="{StaticResource Surface}"
-                    Stroke="{StaticResource BorderSubtle}"
-                    StrokeShape="RoundRectangle 10"
-                    MaximumWidthRequest="1060"
-                    HorizontalOptions="Fill"
-                    Padding="12,6">
-                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
-                    <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
-                        <Border WidthRequest="8" HeightRequest="22" StrokeShape="RoundRectangle 4" BackgroundColor="{StaticResource Primary}" Stroke="Transparent" VerticalOptions="Center" />
-                        <VerticalStackLayout Spacing="0" VerticalOptions="Center">
-                            <Label Text="MAFIACORP" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="2" />
-                            <Label Text="Social Deduction Multiplayer" FontSize="9" TextColor="{StaticResource OnSurfaceMuted}" />
-                        </VerticalStackLayout>
-                    </HorizontalStackLayout>
+                <!-- Top Navigation Bar -->
+                <Border BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource BorderSubtle}"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="12,8">
+                    <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
+                        <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                            <Border WidthRequest="8" HeightRequest="22" StrokeShape="RoundRectangle 4" BackgroundColor="{StaticResource Primary}" Stroke="Transparent" VerticalOptions="Center" />
+                            <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                                <Label Text="MAFIACORP" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Secondary}" CharacterSpacing="2" />
+                                <Label Text="Social Deduction Multiplayer" FontSize="9" TextColor="{StaticResource OnSurfaceMuted}" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
 
-                    <Button Grid.Column="1"
-                            Text="? How to Play"
-                            Command="{Binding OpenHelpCommand}"
-                            BackgroundColor="{StaticResource SurfaceVariant}"
-                            BorderColor="{StaticResource Secondary}"
-                            BorderWidth="1"
-                            TextColor="{StaticResource Secondary}"
-                            FontAttributes="Bold"
-                            FontSize="11"
-                            HeightRequest="32"
-                            Padding="10,0"
-                            CornerRadius="8"
-                            VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="? How to Play"
+                                Command="{Binding OpenHelpCommand}"
+                                BackgroundColor="{StaticResource SurfaceVariant}"
+                                BorderColor="{StaticResource Secondary}"
+                                BorderWidth="1"
+                                TextColor="{StaticResource Secondary}"
+                                FontAttributes="Bold"
+                                FontSize="11"
+                                HeightRequest="32"
+                                Padding="10,0"
+                                CornerRadius="8"
+                                VerticalOptions="Center" />
 
-                    <Button Grid.Column="2"
-                            Text="Sign Out"
-                            Command="{Binding QuitCommand}"
-                            BackgroundColor="Transparent"
-                            BorderColor="{StaticResource BorderSubtle}"
-                            BorderWidth="1"
-                            TextColor="{StaticResource OnSurfaceMuted}"
-                            FontSize="11"
-                            HeightRequest="32"
-                            Padding="10,0"
-                            CornerRadius="8"
-                            VerticalOptions="Center" />
-                </Grid>
-            </Border>
+                        <Button Grid.Column="2"
+                                Text="Sign Out"
+                                Command="{Binding QuitCommand}"
+                                BackgroundColor="Transparent"
+                                BorderColor="{StaticResource BorderSubtle}"
+                                BorderWidth="1"
+                                TextColor="{StaticResource OnSurfaceMuted}"
+                                FontSize="11"
+                                HeightRequest="32"
+                                Padding="10,0"
+                                CornerRadius="8"
+                                VerticalOptions="Center" />
+                    </Grid>
+                </Border>
 
-            <!-- Main Two-Column Dashboard (Balanced on both PC and Android Landscape) -->
-            <Grid Grid.Row="1"
-                  ColumnDefinitions="4.4*, 5.6*"
-                  ColumnSpacing="12"
-                  MaximumWidthRequest="1060"
-                  HorizontalOptions="Fill"
-                  VerticalOptions="Center">
+                <!-- Main Two-Column Dashboard -->
+                <Grid ColumnDefinitions="4.4*, 5.6*"
+                      ColumnSpacing="12"
+                      HorizontalOptions="Fill">
 
                 <!-- Left Column: Player Profile & Stats -->
                 <Border Grid.Column="0"
@@ -247,39 +246,47 @@
 
                             <!-- Join Room Card -->
                             <Border BackgroundColor="{StaticResource SurfaceCard}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 10" Padding="10,8">
-                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8" VerticalOptions="Center">
-                                    <Border Grid.Column="0" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="10,0">
-                                        <Entry Placeholder="ROOM CODE"
-                                               PlaceholderColor="{StaticResource OnSurfaceMuted}"
-                                               Text="{Binding RoomCodeToJoin}"
-                                               TextColor="{StaticResource OnBackground}"
-                                               TextTransform="Uppercase"
-                                               MaxLength="6"
-                                               HeightRequest="38"
-                                               CharacterSpacing="2.5"
-                                               FontAttributes="Bold"
-                                               FontSize="13"
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <Button Grid.Column="1"
-                                            Text="JOIN"
-                                            Command="{Binding JoinRoomCommand}"
-                                            WidthRequest="88"
-                                            HeightRequest="38"
-                                            BackgroundColor="{StaticResource Secondary}"
-                                            TextColor="Black"
-                                            FontAttributes="Bold"
-                                            FontSize="13"
-                                            CornerRadius="8" />
-                                </Grid>
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8" VerticalOptions="Center">
+                                        <Border Grid.Column="0" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="10,0">
+                                            <Entry Placeholder="ROOM CODE"
+                                                   PlaceholderColor="{StaticResource OnSurfaceMuted}"
+                                                   Text="{Binding RoomCodeToJoin}"
+                                                   TextColor="{StaticResource OnBackground}"
+                                                   TextTransform="Uppercase"
+                                                   MaxLength="6"
+                                                   HeightRequest="38"
+                                                   CharacterSpacing="2.5"
+                                                   FontAttributes="Bold"
+                                                   FontSize="13"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        <Button Grid.Column="1"
+                                                Text="JOIN"
+                                                Command="{Binding JoinRoomCommand}"
+                                                WidthRequest="88"
+                                                HeightRequest="38"
+                                                BackgroundColor="{StaticResource Secondary}"
+                                                TextColor="Black"
+                                                FontAttributes="Bold"
+                                                FontSize="13"
+                                                CornerRadius="8" />
+                                    </Grid>
+                                    <Label Text="{Binding JoinErrorMessage}"
+                                           IsVisible="{Binding HasJoinError}"
+                                           FontSize="11"
+                                           TextColor="{StaticResource Error}"
+                                           HorizontalOptions="Start" />
+                                </VerticalStackLayout>
                             </Border>
 
                         </VerticalStackLayout>
                     </ScrollView>
                 </Border>
 
-            </Grid>
-        </Grid>
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
 
         <!-- Help & How to Play Modal Overlay -->
         <Grid IsVisible="{Binding IsHelpVisible}" BackgroundColor="#CC000000" Padding="20">

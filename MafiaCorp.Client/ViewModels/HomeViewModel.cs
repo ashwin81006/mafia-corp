@@ -39,6 +39,12 @@ public partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     private bool isHelpVisible;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasJoinError))]
+    private string joinErrorMessage = string.Empty;
+
+    public bool HasJoinError => !string.IsNullOrEmpty(JoinErrorMessage);
+
     public string UserInitial => !string.IsNullOrEmpty(Username) ? Username[..1].ToUpper() : "M";
 
     public string WinRateText
@@ -131,7 +137,20 @@ public partial class HomeViewModel : ObservableObject
                 }
                 MainThread.BeginInvokeOnMainThread(async () =>
                 {
+                    JoinErrorMessage = string.Empty;
                     await Shell.Current.GoToAsync($"{nameof(Views.LobbyPage)}?RoomCode={code}&Username={Username}&UserId={UserId}");
+                });
+            }
+        }
+        else if (type == "ERROR")
+        {
+            if (doc.RootElement.TryGetProperty("message", out var errProp))
+            {
+                var err = errProp.GetString() ?? "Could not join room.";
+                _isJoiningRoom = false;
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    JoinErrorMessage = err;
                 });
             }
         }
@@ -209,6 +228,7 @@ public partial class HomeViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(RoomCodeToJoin)) return;
 
+        JoinErrorMessage = string.Empty;
         _isJoiningRoom = true;
         if (await _gameClient.ConnectAsync())
         {

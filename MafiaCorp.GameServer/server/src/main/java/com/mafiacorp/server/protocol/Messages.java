@@ -225,6 +225,14 @@ public class Messages {
         }
     }
 
+    public static class KickedMessage {
+        public String type = "KICKED";
+        public String message;
+        public KickedMessage(String message) {
+            this.message = message;
+        }
+    }
+
     public static class CandidateVote {
         public String candidate;
         public int votes;

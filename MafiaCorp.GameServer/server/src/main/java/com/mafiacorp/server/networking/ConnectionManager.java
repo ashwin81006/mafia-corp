@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.mafiacorp.server.game.GameManager;
 import com.mafiacorp.server.protocol.Messages.ClientMessage;
 import com.mafiacorp.server.protocol.Messages.ErrorMessage;
+import com.mafiacorp.server.protocol.Messages.KickedMessage;
 import com.mafiacorp.server.protocol.Messages.RoomCreated;
 import java.net.InetSocketAddress;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,6 +30,8 @@ public class ConnectionManager extends WebSocketServer {
 
     public void startListening() {
         setReuseAddr(true);
+        // Disable aggressive 60s ping timeout so mobile devices turning off screen don't get dropped
+        setConnectionLostTimeout(0);
         start();
         System.out.println("WebSocket GameServer starting on " + getAddress());
     }
@@ -69,6 +72,18 @@ public class ConnectionManager extends WebSocketServer {
                     return;
                 }
                 clientRooms.put(clientId, msg.roomCode.toUpperCase());
+            }
+
+            if ("KICK_PLAYER".equals(msg.type) && msg.targetPlayerId != null) {
+                String currentRoomCode = clientRooms.get(clientId);
+                if (currentRoomCode != null) {
+                    GameManager gm = roomManager.getRoom(currentRoomCode);
+                    if (gm != null && gm.kickPlayer(clientId, msg.targetPlayerId)) {
+                        clientRooms.remove(msg.targetPlayerId);
+                        sendMessageTo(msg.targetPlayerId, new KickedMessage("You were removed from the room by the host."));
+                    }
+                }
+                return;
             }
 
             String currentRoomCode = clientRooms.get(clientId);

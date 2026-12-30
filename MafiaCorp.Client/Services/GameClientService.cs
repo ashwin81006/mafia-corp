@@ -30,6 +30,7 @@ public class GameClientService
 
             _cts = new CancellationTokenSource();
             _webSocket = new ClientWebSocket();
+            _webSocket.Options.KeepAliveInterval = TimeSpan.FromSeconds(30);
 
             var uri = new Uri(AppConfig.WebSocketUrl);
             using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -158,20 +159,32 @@ public class GameClientService
         catch { }
         _cts = null;
 
+        var wsToClose = _webSocket;
+        _webSocket = null;
+
         try
         {
-            if (_webSocket != null)
+            if (wsToClose != null)
             {
-                if (_webSocket.State == WebSocketState.Open)
+                _ = Task.Run(async () =>
                 {
-                    _webSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Disconnecting", CancellationToken.None)
-                              .GetAwaiter().GetResult();
-                }
-                _webSocket.Dispose();
+                    try
+                    {
+                        if (wsToClose.State == WebSocketState.Open)
+                        {
+                            using var closeCts = new CancellationTokenSource(500);
+                            await wsToClose.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Disconnecting", closeCts.Token);
+                        }
+                    }
+                    catch { }
+                    finally
+                    {
+                        try { wsToClose.Dispose(); } catch { }
+                    }
+                });
             }
         }
         catch { }
-        _webSocket = null;
 
         OnDisconnected?.Invoke();
     }

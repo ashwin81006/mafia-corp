@@ -6,72 +6,152 @@
              BackgroundColor="{StaticResource Background}"
              Title="Lobby">
 
-    <Grid ColumnDefinitions="4*, 6*" ColumnSpacing="12" Padding="14,10">
-        
-        <!-- Left Column: Syndicate Access Code & Controls -->
-        <VerticalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
-            
-            <!-- Room Code Card (Tap to copy) -->
-            <Border BackgroundColor="{StaticResource SurfaceCard}" 
-                    Stroke="{StaticResource Secondary}" 
-                    StrokeThickness="1.5" 
-                    StrokeShape="RoundRectangle 12" 
-                    Padding="14,10">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding CopyCodeCommand}" />
-                </Border.GestureRecognizers>
-                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                    <Label Text="ROOM CODE" FontSize="10" TextColor="{StaticResource Secondary}" HorizontalOptions="Center" FontAttributes="Bold" CharacterSpacing="2" />
-                    <Label Text="{Binding RoomCode}" FontSize="36" FontAttributes="Bold" HorizontalOptions="Center" TextColor="{StaticResource OnBackground}" CharacterSpacing="6" />
-                    <Label Text="{Binding CopyStatus}" FontSize="10" TextColor="{StaticResource SecondaryGlow}" HorizontalOptions="Center" />
-                </VerticalStackLayout>
-            </Border>
+    <Grid ColumnDefinitions="4.2*, 5.8*" ColumnSpacing="12" Padding="14,10">
 
-            <!-- Status Guidance Banner -->
-            <Border BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="10,6">
-                <VerticalStackLayout Spacing="3">
-                    <Label Text="{Binding StartStatusText}" FontSize="11" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
-                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                        <Label Text="{Binding ActionTimeSeconds, StringFormat='Night: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
-                        <Label Text="{Binding DiscussionTimeSeconds, StringFormat='Discuss: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
-                        <Label Text="{Binding VotingTimeSeconds, StringFormat='Vote: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
-            </Border>
+        <!-- Left Column: Room Code, Timers & Controls -->
+        <ScrollView Grid.Column="0" VerticalScrollBarVisibility="Never">
+            <VerticalStackLayout Spacing="8" VerticalOptions="Center">
 
-            <!-- Start Game Button -->
-            <Button Text="START GAME" 
-                    Command="{Binding StartGameCommand}" 
-                    IsVisible="{Binding IsHost}" 
-                    IsEnabled="{Binding CanStart}"
-                    HeightRequest="46" 
-                    CornerRadius="8" 
-                    BackgroundColor="{StaticResource Primary}" 
-                    TextColor="White" 
-                    FontAttributes="Bold" 
-                    FontSize="14" />
+                <!-- Room Code Card (Tap to copy) -->
+                <Border BackgroundColor="{StaticResource SurfaceCard}"
+                        Stroke="{StaticResource Secondary}"
+                        StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="12,8">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CopyCodeCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="ROOM CODE" FontSize="10" TextColor="{StaticResource Secondary}" HorizontalOptions="Center" FontAttributes="Bold" CharacterSpacing="2" />
+                        <Label Text="{Binding RoomCode}" FontSize="34" FontAttributes="Bold" HorizontalOptions="Center" TextColor="{StaticResource OnBackground}" CharacterSpacing="6" />
+                        <Label Text="{Binding CopyStatus}" FontSize="10" TextColor="{StaticResource SecondaryGlow}" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
 
-            <!-- Leave Room Button -->
-            <Button Text="Leave Room" 
-                    Command="{Binding LeaveLobbyCommand}" 
-                    BackgroundColor="Transparent" 
-                    TextColor="{StaticResource Error}" 
-                    HeightRequest="36" 
-                    FontSize="12" />
-        </VerticalStackLayout>
+                <!-- Host Editable Phase Timers (visible only to Host) -->
+                <Border IsVisible="{Binding IsHost}"
+                        BackgroundColor="{StaticResource SurfaceCard}"
+                        Stroke="{StaticResource BorderSubtle}"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="8,6">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="PHASE TIMERS (15s–120s)" FontSize="9" FontAttributes="Bold" TextColor="{StaticResource Secondary}" HorizontalOptions="Center" CharacterSpacing="1" />
+                        <Grid ColumnDefinitions="*, *, *" ColumnSpacing="5">
+                            <!-- Action -->
+                            <Border Grid.Column="0" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 6" Padding="3,4">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                    <Label Text="ACTION" FontSize="8" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="2" HorizontalOptions="Center">
+                                        <Border Grid.Column="0" WidthRequest="22" HeightRequest="22" StrokeShape="RoundRectangle 5" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding DecreaseActionTimeCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="−" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Grid.Column="1" Text="{Binding ActionTimeSeconds, StringFormat='{0}s'}" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" VerticalOptions="Center" HorizontalTextAlignment="Center" MinimumWidthRequest="26" />
+                                        <Border Grid.Column="2" WidthRequest="22" HeightRequest="22" StrokeShape="RoundRectangle 5" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding IncreaseActionTimeCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="+" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
 
-        <!-- Right Column: Assembled Operatives List -->
-        <Border Grid.Column="1" 
-                BackgroundColor="{StaticResource Surface}" 
-                Stroke="{StaticResource BorderSubtle}" 
-                StrokeShape="RoundRectangle 12" 
+                            <!-- Discuss -->
+                            <Border Grid.Column="1" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 6" Padding="3,4">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                    <Label Text="DISCUSS" FontSize="8" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="2" HorizontalOptions="Center">
+                                        <Border Grid.Column="0" WidthRequest="22" HeightRequest="22" StrokeShape="RoundRectangle 5" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding DecreaseDiscussionTimeCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="−" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Grid.Column="1" Text="{Binding DiscussionTimeSeconds, StringFormat='{0}s'}" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" VerticalOptions="Center" HorizontalTextAlignment="Center" MinimumWidthRequest="26" />
+                                        <Border Grid.Column="2" WidthRequest="22" HeightRequest="22" StrokeShape="RoundRectangle 5" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding IncreaseDiscussionTimeCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="+" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Voting -->
+                            <Border Grid.Column="2" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 6" Padding="3,4">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                    <Label Text="VOTING" FontSize="8" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" />
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="2" HorizontalOptions="Center">
+                                        <Border Grid.Column="0" WidthRequest="22" HeightRequest="22" StrokeShape="RoundRectangle 5" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding DecreaseVotingTimeCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="−" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Grid.Column="1" Text="{Binding VotingTimeSeconds, StringFormat='{0}s'}" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" VerticalOptions="Center" HorizontalTextAlignment="Center" MinimumWidthRequest="26" />
+                                        <Border Grid.Column="2" WidthRequest="22" HeightRequest="22" StrokeShape="RoundRectangle 5" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding IncreaseVotingTimeCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="+" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Status Guidance Banner (also shows timers read-only for non-hosts) -->
+                <Border BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderSubtle}" StrokeShape="RoundRectangle 8" Padding="10,6">
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="{Binding StartStatusText}" FontSize="11" TextColor="{StaticResource OnSurfaceMuted}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                        <HorizontalStackLayout Spacing="10" HorizontalOptions="Center" IsVisible="{Binding IsHost, Converter={StaticResource InvertedBoolConverter}}">
+                            <Label Text="{Binding ActionTimeSeconds, StringFormat='Night: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
+                            <Label Text="{Binding DiscussionTimeSeconds, StringFormat='Discuss: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
+                            <Label Text="{Binding VotingTimeSeconds, StringFormat='Vote: {0}s'}" FontSize="10" TextColor="{StaticResource Secondary}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Start Game Button -->
+                <Button Text="START GAME"
+                        Command="{Binding StartGameCommand}"
+                        IsVisible="{Binding IsHost}"
+                        IsEnabled="{Binding CanStart}"
+                        HeightRequest="44"
+                        CornerRadius="8"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        FontSize="14" />
+
+                <!-- Leave Room Button -->
+                <Button Text="Leave Room"
+                        Command="{Binding LeaveLobbyCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource Error}"
+                        HeightRequest="34"
+                        FontSize="12" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Right Column: Players in Lobby -->
+        <Border Grid.Column="1"
+                BackgroundColor="{StaticResource Surface}"
+                Stroke="{StaticResource BorderSubtle}"
+                StrokeShape="RoundRectangle 12"
                 Padding="12,10">
             <Grid RowDefinitions="Auto, *">
-                
+
                 <!-- Members Title & Count -->
                 <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,8" VerticalOptions="Center">
                     <Label Grid.Column="0" Text="PLAYERS IN LOBBY" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" CharacterSpacing="1" VerticalOptions="Center" />
-                    <Border Grid.Column="1" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderHighlight}" StrokeShape="RoundRectangle 6" Padding="6,2" VerticalOptions="Center">
+                    <Border Grid.Column="1" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="{StaticResource BorderHighlight}" StrokeShape="RoundRectangle 6" Padding="8,2" VerticalOptions="Center">
                         <Label Text="{Binding MemberCountText}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Secondary}" />
                     </Border>
                 </Grid>
@@ -80,20 +160,20 @@
                 <CollectionView Grid.Row="1" ItemsSource="{Binding LobbyPlayers}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
-                            <Border BackgroundColor="{StaticResource SurfaceCard}" 
-                                    Stroke="{StaticResource BorderSubtle}" 
-                                    StrokeShape="RoundRectangle 8" 
-                                    Padding="10,6" 
+                            <Border BackgroundColor="{StaticResource SurfaceCard}"
+                                    Stroke="{StaticResource BorderSubtle}"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10,6"
                                     Margin="0,0,0,6">
-                                <Grid ColumnDefinitions="Auto, *, Auto" VerticalOptions="Center">
-                                    
+                                <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="6" VerticalOptions="Center">
+
                                     <!-- Avatar -->
                                     <Border Grid.Column="0" WidthRequest="30" HeightRequest="30" StrokeShape="RoundRectangle 15" BackgroundColor="{StaticResource SurfaceVariant}" Stroke="Transparent" VerticalOptions="Center">
                                         <Label Text="{Binding Initial}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Secondary}" HorizontalOptions="Center" VerticalOptions="Center" />
                                     </Border>
 
                                     <!-- Username -->
-                                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center" Margin="10,0,0,0">
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center" Margin="6,0,0,0">
                                         <Label Text="{Binding Username}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource OnBackground}" VerticalOptions="Center" />
                                         <Border IsVisible="{Binding IsLocalUser}" BackgroundColor="{StaticResource Secondary}" StrokeShape="RoundRectangle 4" Stroke="Transparent" Padding="4,1" VerticalOptions="Center">
                                             <Label Text="YOU" FontSize="8" FontAttributes="Bold" TextColor="Black" />
@@ -103,6 +183,22 @@
                                     <!-- Host Crown -->
                                     <Border Grid.Column="2" IsVisible="{Binding IsHost}" BackgroundColor="#FFB300" StrokeShape="RoundRectangle 4" Stroke="Transparent" Padding="5,1" VerticalOptions="Center">
                                         <Label Text="👑 HOST" FontSize="9" FontAttributes="Bold" TextColor="Black" />
+                                    </Border>
+
+                                    <!-- Host Kick Button -->
+                                    <Border Grid.Column="3"
+                                            IsVisible="{Binding CanKick}"
+                                            BackgroundColor="#3B1B1E"
+                                            Stroke="{StaticResource Error}"
+                                            StrokeThickness="1"
+                                            StrokeShape="RoundRectangle 6"
+                                            Padding="8,3"
+                                            VerticalOptions="Center">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:LobbyViewModel}}, Path=KickPlayerCommand}"
+                                                                  CommandParameter="{Binding Id}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Kick" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Error}" />
                                     </Border>
                                 </Grid>
                             </Border>
